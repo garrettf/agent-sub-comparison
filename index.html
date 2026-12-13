@@ -4,6 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fafafa">
 <title>Benchmark score vs. cost per task</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400..700&display=swap">
 <style>
 :root{
  --bg:#fafafa;
@@ -16,8 +19,7 @@
  --border-subtle:#e4e4e7;
  --border-dark:#18181b;
  --active-bg:#f4f4f6;
- --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
- --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --sans:"IBM Plex Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 html{
@@ -61,7 +63,7 @@ h2{font-size:14px;font-weight:650;margin:0;letter-spacing:-.02em}
 h3{font-size:13px;font-weight:650;margin:0;letter-spacing:-.01em}
 small,.muted,footer{color:var(--muted);font-size:12.5px}
 .eyebrow{
- font:600 11px/1 var(--mono);
+ font:600 11px/1 var(--sans);
  letter-spacing:.1em;
  text-transform:uppercase;
  color:var(--muted);
@@ -92,8 +94,8 @@ input[type=number]{
  cursor:text;
  margin-top:4px;
  border-color:var(--border);
- font-family:var(--mono);
- font-size:13px;
+ font-size:13.5px;
+ font-variant-numeric:tabular-nums;
 }
 input[type=number]:focus{border-color:var(--border-dark)}
 
@@ -115,7 +117,7 @@ nav button{
  border:0;
  border-radius:1px;
  padding:6px 12px;
- font:500 12.5px/1.2 var(--mono);
+ font:500 13px/1.2 var(--sans);
  letter-spacing:-.01em;
  color:var(--ink-2);
  background:transparent;
@@ -144,7 +146,7 @@ nav button[aria-pressed=true]{
  display:flex;
  flex-direction:column;
  gap:5px;
- font:600 11px/1 var(--mono);
+ font:600 11px/1 var(--sans);
  text-transform:uppercase;
  letter-spacing:.08em;
  color:var(--muted);
@@ -180,7 +182,7 @@ aside{
 
 /* Chart area */
 #note{
- font:400 12.5px/1.4 var(--mono);
+ font:400 13px/1.45 var(--sans);
  color:var(--muted);
  margin-bottom:12px;
 }
@@ -194,11 +196,11 @@ aside{
 .key span{white-space:nowrap;display:inline-flex;align-items:center}
 .symbol{font-size:14px;margin-right:6px;line-height:1}
 #plot{position:relative;height:clamp(420px,52vh,620px);margin-top:10px}
-svg{display:block;overflow:visible}
-svg text{font:11.5px var(--mono);fill:var(--muted)}
-svg .axis-title{font:500 11.5px var(--mono);fill:var(--ink-2)}
+svg{display:block;overflow:visible;font-variant-numeric:tabular-nums}
+svg text{font:11.5px var(--sans);fill:var(--muted)}
+svg .axis-title{font:500 11.5px var(--sans);fill:var(--ink-2)}
 svg .tag{
- font:600 11px var(--mono);
+ font:600 11px var(--sans);
  paint-order:stroke;
  stroke:#ffffff;
  stroke-width:4;
@@ -225,7 +227,7 @@ svg .tag{
  border:1px solid var(--border);
  border-left:2px solid var(--border-dark);
  border-radius:2px;
- font:400 12.5px/1.5 var(--mono);
+ font:400 13px/1.5 var(--sans);
  min-height:58px;
  display:flex;
  flex-direction:column;
@@ -271,14 +273,14 @@ input[type=range]::-moz-range-thumb{
  border-radius:1px;
 }
 
-output{font:650 13px var(--mono);color:var(--ink)}
+output{font:650 13.5px var(--sans);color:var(--ink)}
 .plan{
  border-top:1px solid var(--border);
  padding-top:13px;
  margin-top:14px;
 }
 .plan h2{
- font:600 11.5px/1.2 var(--mono);
+ font:600 11.5px/1.2 var(--sans);
  text-transform:uppercase;
  letter-spacing:.06em;
  color:var(--ink-2);
@@ -290,7 +292,7 @@ output{font:650 13px var(--mono);color:var(--ink)}
  border-color:var(--border);
 }
 .metric{
- font:400 12.5px/1.45 var(--mono);
+ font:400 13px/1.45 var(--sans);
  margin-top:3px;
 }
 .metric b{font-weight:650}
@@ -310,7 +312,7 @@ output{font:650 13px var(--mono);color:var(--ink)}
  accent-color:var(--border-dark);
  cursor:pointer;
 }
-#usage .row.muted{font:400 11px var(--mono)}
+#usage .row.muted{font:400 11.5px var(--sans)}
 #usageNote{
  margin-top:14px;
  padding-top:12px;
@@ -351,19 +353,19 @@ table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}
 td,th{padding:8px 10px;border-bottom:1px solid var(--border-subtle)}
 td:first-child,th:first-child{text-align:left}
 details thead th{
- font:600 11px/1.2 var(--mono);
+ font:600 11px/1.2 var(--sans);
  text-transform:uppercase;
  letter-spacing:.06em;
  color:var(--muted);
  border-bottom:1px solid var(--border-dark);
 }
-details tbody td{font-family:var(--mono);font-size:12.5px}
-details tbody td:first-child{font-family:var(--sans);font-weight:500}
+details tbody td{font-size:13px}
+details tbody td:first-child{font-weight:500}
 
 #compare{margin:16px 0;line-height:1.48;font-size:13.5px}
 #compare th,#compare td{text-align:left;padding:12px 10px;vertical-align:top}
 #compare thead th{
- font:600 11px/1.3 var(--mono);
+ font:600 11px/1.3 var(--sans);
  text-transform:uppercase;
  letter-spacing:.06em;
  color:var(--muted);
@@ -376,8 +378,7 @@ details tbody td:first-child{font-family:var(--sans);font-weight:500}
  text-align:right;
  white-space:nowrap;
  width:11.5%;
- font-family:var(--mono);
- font-size:12.5px;
+ font-size:13px;
 }
 #compare :is(th,td):is(:nth-child(2),:nth-child(3)) b{
  font-weight:650;
@@ -389,7 +390,7 @@ details tbody td:first-child{font-family:var(--sans);font-weight:500}
 #compare .active th:first-child{box-shadow:inset 2px 0 0 var(--border-dark)}
 .rank{
  display:inline-block;
- font:600 11px var(--mono);
+ font:600 11.5px var(--sans);
  color:var(--muted);
  width:16px;
 }
@@ -401,7 +402,7 @@ details tbody td:first-child{font-family:var(--sans);font-weight:500}
  margin:16px 0 12px;
 }
 .reviews h3{
- font:600 11.5px/1 var(--mono);
+ font:600 11.5px/1 var(--sans);
  text-transform:uppercase;
  letter-spacing:.08em;
  color:var(--ink);
@@ -420,7 +421,7 @@ details[open]{border-color:var(--border-dark)}
 summary{
  list-style:none;
  padding:13px 20px;
- font:600 13px/1.3 var(--mono);
+ font:600 13.5px/1.3 var(--sans);
  letter-spacing:-.01em;
  color:var(--ink-2);
  cursor:pointer;
@@ -431,7 +432,7 @@ summary{
 summary::-webkit-details-marker{display:none}
 summary::after{
  content:"+";
- font:500 15px/1 var(--mono);
+ font:500 15px/1 var(--sans);
  color:var(--muted);
 }
 details[open] summary{
@@ -450,7 +451,7 @@ details > table{width:calc(100% - 40px);margin:12px 20px 18px}
  margin-block:12px 16px;
 }
 #inputs label{
- font:600 11px/1.2 var(--mono);
+ font:600 11px/1.2 var(--sans);
  text-transform:uppercase;
  letter-spacing:.05em;
  color:var(--muted);
@@ -498,7 +499,7 @@ footer{
  #compare td[data-label]::before{
   content:attr(data-label);
   display:block;
-  font:600 10.5px/1.2 var(--mono);
+  font:600 10.5px/1.2 var(--sans);
   text-transform:uppercase;
   letter-spacing:.05em;
   color:var(--muted);
@@ -709,7 +710,7 @@ function draw(){
  colors.forEach((c,i)=>s+='<polyline fill="none" stroke="'+c+'" stroke-opacity=".72" stroke-width="1.75" points="'+points.filter(p=>p.i===i).map(p=>p.x+','+p.h).join(' ')+'"/>')
  let boxes=points.map(({x,h})=>[x-8,h-8,x+8,h+8])
  points.forEach(({x,h,e,i},k)=>{
- let c=colors[i],w=e.length*7.2+4
+ let c=colors[i],w=e.length*6.6+4
  for(let [dx,dy] of [[10,0],[-w-10,0],[-w/2,-17],[-w/2,17],[8,-14],[-w-8,14],[8,14],[-w-8,-14]]){
  let a=x+dx,b=h+dy
  if(a<L||a+w>W||b<T-6||b>B-5||boxes.some(([l,t,r,d])=>a<r&&a+w>l&&b-8<d&&b+8>t))continue
