@@ -369,14 +369,24 @@ details tbody td:first-child{font-weight:500}
  text-align:right;
  white-space:nowrap;
  width:11.5%;
+}
+#compare tbody td:is(:nth-child(2),:nth-child(3)){
  font-size:13px;
 }
-#compare :is(th,td):is(:nth-child(2),:nth-child(3)) b{
- font-weight:650;
- color:var(--ink);
+#compare tbody td:is(:nth-child(2),:nth-child(3)) b{
+ display:inline-block;
+ padding:1px 6px;
+ border-radius:2px;
+ font-weight:500;
+ color:var(--ink-2);
+}
+#compare tbody td.win b{
+ background:var(--border-dark);
+ color:#ffffff;
+ font-weight:600;
 }
 #compare td:nth-child(5){color:var(--muted);font-size:13px}
-#compare small{display:block;margin-top:2px;font-size:11.5px}
+#compare small{display:block;margin-top:3px;padding-inline:6px;font-size:11.5px}
 #compare .active{background:var(--active-bg)}
 #compare .active th:first-child{box-shadow:inset 2px 0 0 var(--border-dark)}
 .rank{
@@ -603,12 +613,16 @@ function compare(ratios){
  $('#basis').textContent=api?'API prices':'Estimated plan costs at current usage'
  for(const key in config){
   const cells=$('#'+key+'Row').querySelectorAll('td')
-  for(const [col,i,j] of [[0,0,4],[1,2,11]]){
+  const unit=key==='bug'?' / 105':['aa','agent'].includes(key)?' pts':'%'
+  const per=key==='bug'?'sweep':key==='native'?'trial':'task'
+  const entries=[[0,0,4],[1,2,11]].map(([col,i,j])=>{
    const agent=agents.find(p=>p.i===i&&p.e==='max')
    const [score,cost]=key==='agent'?[agent.y,agent.c]:key==='native'?[native[i][2],native[i][3]/330]:key==='aa'?[base[j].y,base[j].c]:sets[key][j]
-   const unit=key==='bug'?' / 105':['aa','agent'].includes(key)?' pts':'%'
-   const value=cost/(api?1:ratios[i])
-   const per=key==='bug'?'sweep':key==='native'?'trial':'task'
+   return {col,score,value:cost/(api?1:ratios[i])}
+  })
+  const best=Math.max(entries[0].score,entries[1].score)
+  for(const {col,score,value} of entries){
+   cells[col].classList.toggle('win',score===best&&entries[0].score!==entries[1].score)
    cells[col].innerHTML='<b>'+score.toFixed(1)+unit+'</b><small>$'+value.toFixed(value<0.1?3:2)+' / '+per+'</small>'
   }
  }
