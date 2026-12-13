@@ -223,13 +223,23 @@ svg .tag{
  #plot svg g[role=button].is-selected:hover .ring{opacity:1}
 }
 
-/* Readout comparison table */
+/* Readout comparison grid (2×2 model cards) */
 #readout{
  margin-top:10px;
- background:var(--surface);
- border:1px solid var(--border);
+ border:1px solid var(--border-dark);
  border-radius:2px;
- overflow-x:auto;
+ overflow:hidden;
+ background:var(--surface);
+}
+#readout .cmp-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:1px;
+ background:var(--border);
+}
+#readout .cmp-card{
+ background:var(--surface);
+ min-width:0;
 }
 #readout table{
  width:100%;
@@ -238,17 +248,24 @@ svg .tag{
  text-align:right;
 }
 #readout th,#readout td{
- padding:6px 10px;
+ padding:5px 9px;
  border-bottom:1px solid var(--border-subtle);
  white-space:nowrap;
 }
 #readout thead th{
  font:600 10.5px/1.2 var(--sans);
  text-transform:uppercase;
- letter-spacing:.06em;
+ letter-spacing:.05em;
  color:var(--muted);
- border-bottom:1px solid var(--border-dark);
+ border-bottom:1px solid var(--border);
  background:var(--bg);
+}
+#readout thead th:first-child{
+ text-align:left;
+ text-transform:none;
+ letter-spacing:-.01em;
+ font-size:12px;
+ color:var(--ink);
 }
 #readout tbody tr:last-child td{border-bottom:0}
 #readout tbody tr.is-primary{
@@ -270,9 +287,9 @@ svg .tag{
 }
 #readout .delta{
  display:inline-block;
- min-width:48px;
- margin-left:6px;
- font-size:11.5px;
+ min-width:44px;
+ margin-left:5px;
+ font-size:11px;
  font-weight:500;
  text-align:right;
  color:var(--muted);
@@ -281,10 +298,13 @@ svg .tag{
 #readout .delta.bad{color:#b91c1c}
 #readout .subline{
  padding:6px 10px;
- border-top:1px solid var(--border-subtle);
+ border-top:1px solid var(--border);
  background:var(--bg);
  font-size:11.5px;
  color:var(--muted);
+}
+@media (max-width:720px){
+ #readout .cmp-grid{grid-template-columns:1fr}
 }
 
 /* Range & checkbox controls */
@@ -715,15 +735,18 @@ function render(){
  }).join('')
  draw();show(selected)
 }
-function nearest(k){
- const p=points[k],best=new Map()
+function nearestGroups(k){
+ const p=points[k],byModel=new Map()
  points.forEach((q,idx)=>{
-  if(q.i===p.i)return
-  const dy=Math.abs(q.y-p.y),dx=Math.abs(q.x-p.x)
-  const cur=best.get(q.i)
-  if(!cur||dy<cur.dy||(dy===cur.dy&&dx<cur.dx))best.set(q.i,{idx,q,dy,dx})
+  if(idx===k)return
+  const d=Math.hypot(q.x-p.x,q.h-p.h)
+  if(!byModel.has(q.i))byModel.set(q.i,[])
+  byModel.get(q.i).push({idx,q,d,isPrimary:false})
  })
- return [...best.values()].sort((a,b)=>a.dy-b.dy||a.dx-b.dx)
+ for(const list of byModel.values())list.sort((a,b)=>a.d-b.d)
+ const selfItems=[{idx:k,q:p,d:0,isPrimary:true},...(byModel.get(p.i)||[]).slice(0,1)]
+ const others=[...byModel.entries()].filter(([i])=>i!==p.i).map(([i,list])=>({i,items:list.slice(0,2)})).sort((a,b)=>a.items[0].d-b.items[0].d)
+ return [{i:p.i,items:selfItems},...others]
 }
 function pctDiff(qVal,pVal,higherIsBetter){
  const pct=((qVal-pVal)/pVal)*100
@@ -733,28 +756,42 @@ function pctDiff(qVal,pVal,higherIsBetter){
  const mag=Math.abs(pct)>=100?Math.round(Math.abs(pct)):Math.abs(pct).toFixed(1)
  return '<span class="delta '+(good?'good':'bad')+'">'+sign+mag+'%</span>'
 }
-function updateLinks(k,neighbors){
- const p=points[k],set=new Set(neighbors.map(n=>n.idx))
- $('#plot').querySelectorAll('g[role]').forEach((g,idx)=>{
-  g.classList.toggle('is-selected',idx===k)
-  g.classList.toggle('is-compared',set.has(idx))
+function updateLinks(k,groups){
+ const p=points[k],compared=new Set()
+ const lines=[]
+ groups.forEach((g,gi)=>{
+  g.items.forEach((item,rank)=>{
+   if(item.isPrimary)return
+   compared.add(item.idx)
+   if(gi>0){
+    const op=rank===0?'.42':'.18',sw=rank===0?'1.25':'1',da=rank===0?'2 3':'2 4'
+    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="#18181b" stroke-opacity="'+op+'" stroke-width="'+sw+'" stroke-dasharray="'+da+'"/>')
+   }
+  })
+ })
+ $('#plot').querySelectorAll('g[role]').forEach((el,idx)=>{
+  el.classList.toggle('is-selected',idx===k)
+  el.classList.toggle('is-compared',compared.has(idx))
  })
  const layer=$('#links')
- if(layer) layer.innerHTML=neighbors.map(({q})=>'<line x1="'+p.x+'" y1="'+p.h+'" x2="'+q.x+'" y2="'+q.h+'" stroke="#18181b" stroke-opacity=".42" stroke-width="1.25" stroke-dasharray="2 3"/>').join('')
+ if(layer) layer.innerHTML=lines.join('')
 }
 function show(k){
- selected=k;const p=points[k],neighbors=nearest(k)
- updateLinks(k,neighbors)
+ selected=k;const p=points[k],groups=nearestGroups(k)
+ updateLinks(k,groups)
  const scoreLabel=['agent','aa'].includes(mode)?'Index':mode==='bug'?'Fixed':'Score'
- const costLabel=api?'API cost':'Plan cost'
- const head='<tr><th>Model · effort</th><th>'+scoreLabel+'</th><th>'+costLabel+'</th>'+(api?'':'<th>API ÷ plan</th>')+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
- const row=(pt,isPrimary)=>{
-  const sDelta=isPrimary?'<span class="delta"></span>':pctDiff(pt.y,p.y,true)
-  const cDelta=isPrimary?'<span class="delta"></span>':pctDiff(pt.v,p.v,false)
-  const tDelta=mode==='agent'?(isPrimary?'<span class="delta"></span>':pctDiff(pt.minutes,p.minutes,false)):''
-  return '<tr'+(isPrimary?' class="is-primary"':'')+'><td><span class="sym" style="color:'+colors[pt.i]+'">'+symbols[pt.i]+'</span>'+pt.name+'</td><td>'+fmt(pt.y)+sDelta+'</td><td>'+money(pt.v)+cDelta+'</td>'+(api?'':'<td>'+mult(pt.r)+'</td>')+(mode==='agent'?'<td>'+pt.minutes+'m'+tDelta+'</td>':'')+'</tr>'
- }
- let html='<table><thead>'+head+'</thead><tbody>'+row(p,true)+neighbors.map(({q})=>row(q,false)).join('')+'</tbody></table>'
+ const costLabel=api?'API':'Plan'
+ const cards=groups.map(g=>{
+  const head='<tr><th><span class="sym" style="color:'+colors[g.i]+'">'+symbols[g.i]+'</span>'+names[g.i]+'</th><th>'+scoreLabel+'</th><th>'+costLabel+'</th>'+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
+  const rows=g.items.map(({q,isPrimary})=>{
+   const sDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.y,p.y,true)
+   const cDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.v,p.v,false)
+   const tDelta=mode==='agent'?(isPrimary?'<span class="delta"></span>':pctDiff(q.minutes,p.minutes,false)):''
+   return '<tr'+(isPrimary?' class="is-primary"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+money(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
+  }).join('')
+  return '<div class="cmp-card"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
+ }).join('')
+ let html='<div class="cmp-grid">'+cards+'</div>'
  if(mode==='agent') html+='<div class="subline">Selected breakdown · FrontierCode '+p.frontier+'% · SWE-Atlas Q&amp;A '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</div>'
  $('#readout').innerHTML=html
 }
@@ -796,7 +833,7 @@ function draw(){
  })
  el.innerHTML=s+'</svg>'
  el.querySelectorAll('g[role]').forEach((g,k)=>{g.onpointerenter=g.onfocus=g.onclick=()=>show(k);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(k)}}})
- if(points[selected]) updateLinks(selected,nearest(selected))
+ if(points[selected]) updateLinks(selected,nearestGroups(selected))
 }
 plans.forEach((_,j)=>{reset(j);$('#p'+j).onchange=()=>{reset(j);api=false;render()}})
 document.querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.id==='use')plans.forEach((_,j)=>$('#u'+j).value=i.value);api=false;render()})
