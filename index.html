@@ -274,10 +274,12 @@ input[type=range]::-moz-range-thumb{
 }
 
 output{font:650 13.5px var(--sans);color:var(--ink)}
+#usage{
+ padding-bottom:14px;
+ border-bottom:1px solid var(--border);
+}
 .plan{
- border-top:1px solid var(--border);
- padding-top:13px;
- margin-top:14px;
+ margin-top:18px;
 }
 .plan h2{
  font:600 11.5px/1.2 var(--sans);
@@ -322,22 +324,11 @@ output{font:650 13.5px var(--sans);color:var(--ink)}
  line-height:1.45;
 }
 
-/* Guide & findings sections */
+/* Guide section */
 .guide{padding:20px 22px;display:block}
 .guide h2{font-size:16px;letter-spacing:-.025em}
 .guide p{margin:7px 0 0}
 p{max-width:65ch;color:var(--ink-2)}
-#findings{
- margin-top:12px;
- display:grid;
- gap:8px;
-}
-#findings p{
- margin:0;
- padding-left:12px;
- border-left:2px solid var(--border);
-}
-#findings b{font-weight:650;color:var(--ink)}
 
 /* Links */
 a{
@@ -475,7 +466,7 @@ footer{
   gap:14px;
  }
  #usage{grid-column:1/-1}
- .plan{margin:0;min-width:0;border-top:1px solid var(--border)}
+ .plan{margin:0;min-width:0}
  main{padding:22px max(3.5%,env(safe-area-inset-right)) 36px max(3.5%,env(safe-area-inset-left))}
  article,aside,.guide{padding:16px}
 }
@@ -535,7 +526,6 @@ footer{
 <option value="aa">7. AA Intelligence Index</option></select></label>
 </div><section><article><div class="muted" id="note"></div><div class="key" id="legend"></div><div id="plot"></div><div id="readout" aria-live="polite"></div></article>
 <aside><div id="usage"><div class="row"><h2><label for="use">Capacity used per month</label></h2><output id="pct"></output></div><input type="range" min="1" max="100" value="75" id="use"><div class="row muted"><span>1%</span><span>100%</span></div><label class="switch"><input type="checkbox" id="split">Set usage per subscription</label></div><div id="usageNote" class="muted">10× means $10 of API usage per $1 paid. “Full” assumes 100% usage.</div></aside></section>
-<section class="guide"><h2 id="findingTitle"></h2><div id="findings"></div></section>
 <section class="guide"><div class="row"><h2>Astra 6.3 vs. Opus 5.5 · Ranked by relevance</h2><span class="muted" id="basis"></span></div>
 <p>Start with FrontierCode and CursorBench for changes that span client and server. Each row uses its own task costs.</p>
 <table id="compare"><thead><tr><th>Benchmark</th><th scope="col">Astra 6.3<br>Max effort</th><th scope="col">Opus 5.5<br>Max effort</th><th>Why it ranks here</th><th>What to watch for</th></tr></thead><tbody>
@@ -623,27 +613,6 @@ function compare(ratios){
   }
  }
 }
-function findings(){
- const price=j=>money(points[j].v)
- $('#findingTitle').textContent=$('#bench').selectedOptions[0].textContent.slice(3)+(api?' · API prices':'')
- const notes={
- agent:()=>[
- 'At max effort, Opus leads by 2.9 points. It answers more repo questions correctly (65.9% vs. 55.1%). Astra scores slightly higher on both code changes and terminal tasks.',
- 'Codex with Astra max averages '+price(4)+' and 22.7 minutes per task. Claude Code with Opus max averages '+price(10)+' and 65.3 minutes.',
- 'Astra high and xhigh both round to 53.6 points. High costs '+price(2)+' per task and xhigh costs '+price(3)+'.'],
- fc:()=>[
- 'Astra medium, high and xhigh score within 0.4 points of each other. Xhigh costs 3.16× as much as medium ('+price(3)+' vs. '+price(1)+').',
- 'Going from medium to max adds 3.6 points and raises the cost from '+price(1)+' to '+price(4)+' per attempt.',
- 'Sol medium scores 41.4% to Astra medium’s 44.8%. '+(api?'Sol costs 39% as much.':'With the 3× boost '+($('#boost').checked?'on':'off')+', Sol costs '+Math.round(100*points[5].v/points[1].v)+'% as much as Astra.')],
- cursor:()=>['Astra high scores 62.1% at '+price(2)+' per task. Opus max scores 58.1% at '+price(11)+'.'],
- bug:()=>['At max effort, Astra fixes 23 more bugs per sweep than Opus on average. Even Astra low fixes 50.3, compared with 41.7 for Opus max.'],
- tb:()=>['Astra xhigh passes 66.7% of tasks at '+price(3)+' per attempt. Max passes 66.2% at '+price(4)+'. Opus scores 59.6% at xhigh and 59.1% at max.'],
- native:()=>['Codex with Astra costs '+price(0)+' per trial. Claude Code with Opus costs '+price(2)+'. The 2.4-point gap in pass rates is small relative to the uncertainty in each score.'],
- aa:()=>['Astra gains 4.9 index points from medium to xhigh. On FrontierCode the same change takes it from 44.8% to 44.6%.',
- 'Astra max averages '+price(4)+' per task across the index and '+money(fc[4][1]/(api?1:points[4].r))+' on FrontierCode alone.']
- }
- $('#findings').innerHTML=notes[mode]().map(line=>'<p>'+line+'</p>').join('')
-}
 const money=x=>'$'+Number(x.toPrecision(3)),mult=x=>Number(x.toPrecision(3))+'×'
 let api=false,selected=4
 names.forEach((name,i)=>{
@@ -678,7 +647,7 @@ function render(){
  p.r=ratios[p.i];p.plan=p.c/p.r;p.floor=p.plan*Number($(split?'#u'+provider(p.i):'#use').value)/100;p.v=api?p.c:p.plan
  return '<tr><td>'+p.name+'</td><td>'+fmt(p.y)+'</td><td>'+money(p.c)+'</td><td>'+money(p.plan)+'</td><td>'+mult(p.r)+'</td></tr>'
  }).join('')
- draw();show(selected);findings()
+ draw();show(selected)
 }
 function show(k){
  selected=k;let p=points[k]
