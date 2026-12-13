@@ -243,6 +243,7 @@ svg .tag{
 }
 #readout table{
  width:100%;
+ table-layout:fixed;
  border-collapse:collapse;
  font-size:12.5px;
  text-align:right;
@@ -259,14 +260,19 @@ svg .tag{
  color:var(--muted);
  border-bottom:1px solid var(--border);
  background:var(--bg);
+ text-align:center;
 }
 #readout thead th:first-child{
+ width:36%;
  text-align:left;
  text-transform:none;
  letter-spacing:-.01em;
  font-size:12px;
  color:var(--ink);
+ overflow:hidden;
+ text-overflow:ellipsis;
 }
+#readout .has-time thead th:first-child{width:30%}
 #readout tbody tr:last-child td{border-bottom:0}
 #readout tbody tr.is-primary{
  background:var(--active-bg);
@@ -282,8 +288,11 @@ svg .tag{
 }
 #readout .sym{
  display:inline-block;
- width:14px;
- font-size:12px;
+ width:10px;
+ height:10px;
+ margin-right:6px;
+ vertical-align:-1px;
+ flex-shrink:0;
 }
 #readout .delta{
  display:inline-block;
@@ -776,20 +785,24 @@ function updateLinks(k,groups){
  const layer=$('#links')
  if(layer) layer.innerHTML=lines.join('')
 }
+const shapes=['<circle r="5"/>','<path d="M0 -6.5L6.5 4.8H-6.5Z"/>','<rect x="-4.5" y="-4.5" width="9" height="9"/>','<path d="M0 -6.5L6.5 0 0 6.5 -6.5 0Z"/>']
+const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
 function show(k){
  selected=k;const p=points[k],groups=nearestGroups(k)
  updateLinks(k,groups)
- const scoreLabel=['agent','aa'].includes(mode)?'Index':mode==='bug'?'Fixed':'Score'
- const costLabel=api?'API':'Plan'
+ const allVals=groups.flatMap(g=>g.items.map(it=>it.q.v))
+ const minCost=Math.min(...allVals)
+ const dp=minCost<0.001?4:minCost<0.1?3:2
+ const fmtCost=v=>'$'+v.toFixed(dp)
  const cards=groups.map(g=>{
-  const head='<tr><th><span class="sym" style="color:'+colors[g.i]+'">'+symbols[g.i]+'</span>'+names[g.i]+'</th><th>'+scoreLabel+'</th><th>'+costLabel+'</th>'+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
+  const head='<tr><th>'+symIcon(g.i)+names[g.i]+'</th><th>Int Score</th><th>Cost</th>'+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
   const rows=g.items.map(({q,isPrimary})=>{
    const sDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.y,p.y,true)
    const cDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.v,p.v,false)
    const tDelta=mode==='agent'?(isPrimary?'<span class="delta"></span>':pctDiff(q.minutes,p.minutes,false)):''
-   return '<tr'+(isPrimary?' class="is-primary"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+money(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
+   return '<tr'+(isPrimary?' class="is-primary"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+fmtCost(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
   }).join('')
-  return '<div class="cmp-card"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
+  return '<div class="cmp-card'+(mode==='agent'?' has-time':'')+'"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
  }).join('')
  let html='<div class="cmp-grid">'+cards+'</div>'
  if(mode==='agent') html+='<div class="subline">Selected breakdown · FrontierCode '+p.frontier+'% · SWE-Atlas Q&amp;A '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</div>'
@@ -828,8 +841,7 @@ function draw(){
  }
  })
  points.forEach(({x,h,i,name,v,y},k)=>{
- let shape=['<circle r="5"/>','<path d="M0 -6.5L6.5 4.8H-6.5Z"/>','<rect x="-4.5" y="-4.5" width="9" height="9"/>','<path d="M0 -6.5L6.5 0 0 6.5 -6.5 0Z"/>'][i]
- s+='<g transform="translate('+x+' '+h+')" class="'+(k===selected?'is-selected':'')+'" tabindex="0" role="button" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="#ffffff" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="#18181b" stroke-width="1.25"/>'+shape+'</g>'
+ s+='<g transform="translate('+x+' '+h+')" class="'+(k===selected?'is-selected':'')+'" tabindex="0" role="button" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="#ffffff" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="#18181b" stroke-width="1.25"/>'+shapes[i]+'</g>'
  })
  el.innerHTML=s+'</svg>'
  el.querySelectorAll('g[role]').forEach((g,k)=>{g.onpointerenter=g.onfocus=g.onclick=()=>show(k);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(k)}}})
