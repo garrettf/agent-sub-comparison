@@ -719,10 +719,11 @@ function nearest(k){
  const p=points[k],best=new Map()
  points.forEach((q,idx)=>{
   if(q.i===p.i)return
-  const d=Math.hypot(q.x-p.x,q.h-p.h)
-  if(!best.has(q.i)||d<best.get(q.i).d)best.set(q.i,{idx,q,d})
+  const dy=Math.abs(q.y-p.y),dx=Math.abs(q.x-p.x)
+  const cur=best.get(q.i)
+  if(!cur||dy<cur.dy||(dy===cur.dy&&dx<cur.dx))best.set(q.i,{idx,q,dy,dx})
  })
- return [...best.values()].sort((a,b)=>a.d-b.d)
+ return [...best.values()].sort((a,b)=>a.dy-b.dy||a.dx-b.dx)
 }
 function pctDiff(qVal,pVal,higherIsBetter){
  const pct=((qVal-pVal)/pVal)*100
