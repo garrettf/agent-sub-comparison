@@ -745,16 +745,28 @@ function render(){
  draw();show(selected)
 }
 function nearestGroups(k){
- const p=points[k],byModel=new Map()
+ const p=points[k],byModel=new Map(),eps=Math.max(1,p.y*.02)
  points.forEach((q,idx)=>{
   if(idx===k)return
-  const d=Math.hypot(q.x-p.x,q.h-p.h)
   if(!byModel.has(q.i))byModel.set(q.i,[])
-  byModel.get(q.i).push({idx,q,d,isPrimary:false})
+  byModel.get(q.i).push({idx,q,isPrimary:false})
  })
- for(const list of byModel.values())list.sort((a,b)=>a.d-b.d)
- const selfItems=[{idx:k,q:p,d:0,isPrimary:true},...(byModel.get(p.i)||[]).slice(0,1)]
- const others=[...byModel.entries()].filter(([i])=>i!==p.i).map(([i,list])=>({i,items:list.slice(0,2)})).sort((a,b)=>a.items[0].d-b.items[0].d)
+ const selfList=(byModel.get(p.i)||[]).sort((a,b)=>Math.hypot(a.q.x-p.x,a.q.h-p.h)-Math.hypot(b.q.x-p.x,b.q.h-p.h))
+ const selfItems=[{idx:k,q:p,isPrimary:true},...selfList.slice(0,1)]
+ const others=[0,1,2,3].filter(i=>i!==p.i&&byModel.has(i)).map(i=>{
+  const list=byModel.get(i)
+  const costPick=[...list].sort((a,b)=>Math.abs(Math.log(a.q.v/p.v))-Math.abs(Math.log(b.q.v/p.v)))[0]
+  const above=list.filter(x=>x.q.y>=p.y-eps).sort((a,b)=>a.q.y-b.q.y||a.q.v-b.q.v)
+  const scorePick=above[0]||[...list].sort((a,b)=>b.q.y-a.q.y)[0]
+  const picks=[{...scorePick,why:'Nearest at ≥ score'}]
+  if(costPick&&costPick.idx!==scorePick.idx) picks.push({...costPick,why:'Nearest by cost'})
+  else if(list.length>1){
+   const alt=list.filter(x=>x.idx!==scorePick.idx).sort((a,b)=>Math.hypot(a.q.x-p.x,a.q.h-p.h)-Math.hypot(b.q.x-p.x,b.q.h-p.h))[0]
+   if(alt) picks.push({...alt,why:'Next nearest'})
+  }
+  picks.sort((a,b)=>b.q.y-a.q.y)
+  return {i,items:picks}
+ })
  return [{i:p.i,items:selfItems},...others]
 }
 function pctDiff(qVal,pVal,higherIsBetter){
@@ -773,8 +785,7 @@ function updateLinks(k,groups){
    if(item.isPrimary)return
    compared.add(item.idx)
    if(gi>0){
-    const op=rank===0?'.42':'.18',sw=rank===0?'1.25':'1',da=rank===0?'2 3':'2 4'
-    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="#18181b" stroke-opacity="'+op+'" stroke-width="'+sw+'" stroke-dasharray="'+da+'"/>')
+    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="#18181b" stroke-opacity=".3" stroke-width="1.15" stroke-dasharray="2 3"/>')
    }
   })
  })
@@ -796,11 +807,11 @@ function show(k){
  const fmtCost=v=>'$'+v.toFixed(dp)
  const cards=groups.map(g=>{
   const head='<tr><th>'+symIcon(g.i)+names[g.i]+'</th><th>Int Score</th><th>Cost</th>'+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
-  const rows=g.items.map(({q,isPrimary})=>{
+  const rows=g.items.map(({q,isPrimary,why})=>{
    const sDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.y,p.y,true)
    const cDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.v,p.v,false)
    const tDelta=mode==='agent'?(isPrimary?'<span class="delta"></span>':pctDiff(q.minutes,p.minutes,false)):''
-   return '<tr'+(isPrimary?' class="is-primary"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+fmtCost(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
+   return '<tr'+(isPrimary?' class="is-primary"':'')+(why?' title="'+why+'"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+fmtCost(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
   }).join('')
   return '<div class="cmp-card'+(mode==='agent'?' has-time':'')+'"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
  }).join('')
