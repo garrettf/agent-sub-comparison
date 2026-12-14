@@ -275,12 +275,15 @@ svg .tag{
 #readout .has-time thead th:first-child{width:30%}
 #readout tbody tr:last-child td{border-bottom:0}
 #readout tbody tr.is-primary{
- background:var(--active-bg);
+ background:#e8e8ee;
+}
+#readout tbody tr.is-primary td{
+ font-weight:650;
+ color:var(--ink);
+ border-bottom-color:var(--border);
 }
 #readout tbody tr.is-primary td:first-child{
- box-shadow:inset 2px 0 0 var(--border-dark);
- font-weight:600;
- color:var(--ink);
+ box-shadow:inset 3px 0 0 var(--border-dark);
 }
 #readout td:first-child{
  text-align:left;
