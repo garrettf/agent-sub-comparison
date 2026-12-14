@@ -364,9 +364,14 @@ svg .tag{
  color:var(--muted);
 }
 #readout .empty{
+ display:grid;
+ place-items:center;
  padding:10px 12px;
  font-size:12.5px;
  color:var(--muted);
+}
+@media (min-width:721px){
+ #readout .empty{min-height:172px}
 }
 @media (max-width:720px){
  #readout .cmp-grid{grid-template-columns:1fr}
@@ -748,7 +753,7 @@ function changeBench(){
  $('h1').textContent='Benchmark score vs. cost per '+(mode==='bug'?'sweep':'task')
  for(const id in config) $('#'+id+'Row').classList.toggle('active',mode===id)
  pinned=null
- selected=mode==='native'?0:1
+ hovered=mode==='native'?0:1
  render()
 }
 $('#bench').onchange=changeBench
@@ -773,7 +778,8 @@ function compare(ratios){
 const money=x=>'$'+Number(x.toPrecision(3)),mult=x=>Number(x.toPrecision(3))+'×'
 const shapes=['<circle r="4.6"/>','<path d="M0 -6.2L6.2 4.6H-6.2Z"/>','<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>','<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>']
 const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
-let api=false,selected=1,pinned=null,leaveTimer=null
+let api=false,pinned=null,hovered=1
+const active=()=>hovered??pinned
 names.forEach((name,i)=>{
  $('#legend').innerHTML+='<span>'+symIcon(i)+name+'</span>'
  $('#inputs').innerHTML+='<label>'+name+'<input id="w'+i+'" type="number" min="0.01" max="1000000" step="any"></label>'
@@ -806,7 +812,7 @@ function render(){
  p.r=ratios[p.i];p.plan=p.c/p.r;p.floor=p.plan*Number($(split?'#u'+provider(p.i):'#use').value)/100;p.v=api?p.c:p.plan
  return '<tr><td>'+p.name+'</td><td>'+fmt(p.y)+'</td><td>'+money(p.c)+'</td><td>'+money(p.plan)+'</td><td>'+mult(p.r)+'</td></tr>'
  }).join('')
- draw();if(selected!==null)show(selected);else clear()
+ draw();sync()
 }
 function nearestGroups(k){
  const p=points[k],byModel=new Map(),eps=Math.max(1,p.y*.02)
@@ -860,23 +866,34 @@ function updateLinks(k,groups){
  const layer=$('#links')
  if(layer) layer.innerHTML=lines.join('')
 }
+function sync(){
+ const k=active()
+ if(k!==null&&points[k]) show(k)
+ else clear()
+}
 function clear(){
- clearTimeout(leaveTimer)
- selected=null
- $('#plot').querySelectorAll('g[role]').forEach(el=>el.classList.remove('is-selected','is-compared'))
+ $('#plot').querySelectorAll('g[role]').forEach(el=>{
+  el.classList.remove('is-selected','is-compared')
+  el.setAttribute('aria-pressed','false')
+ })
  const layer=$('#links')
  if(layer) layer.innerHTML=''
  $('#readout').innerHTML='<div class="empty">Hover or select a point to compare</div>'
 }
-function revert(){
- clearTimeout(leaveTimer)
- if(pinned!==null) show(pinned)
- else clear()
+function dismiss(){
+ if(pinned===null&&hovered===null)return
+ pinned=null;hovered=null
+ sync()
+}
+function togglePin(k){
+ if(pinned===k){pinned=null;hovered=null}
+ else{pinned=k;hovered=null}
+ sync()
 }
 function show(k){
- clearTimeout(leaveTimer)
- selected=k;const p=points[k],groups=nearestGroups(k)
+ const p=points[k],groups=nearestGroups(k)
  updateLinks(k,groups)
+ $('#plot').querySelectorAll('g[role]').forEach((el,idx)=>el.setAttribute('aria-pressed',idx===pinned))
  const allVals=groups.flatMap(g=>g.items.map(it=>it.q.v))
  const minCost=Math.min(...allVals)
  const dp=minCost<0.001?4:minCost<0.1?3:2
@@ -927,28 +944,23 @@ function draw(){
  boxes.push([a,b-8,a+w,b+8]);s+='<text class="tag" style="fill:'+c+'" x="'+a+'" y="'+(b+4)+'">'+e+'</text>';break
  }
  })
+ const cur=active()
  points.forEach(({x,h,i,name,v,y},k)=>{
- s+='<g transform="translate('+x+' '+h+')" class="'+(k===selected?'is-selected':'')+'" tabindex="0" role="button" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="var(--surface)" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="1.25"/>'+shapes[i]+'</g>'
+ s+='<g transform="translate('+x+' '+h+')" class="'+(k===cur?'is-selected':'')+'" tabindex="0" role="button" aria-pressed="'+(k===pinned)+'" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="var(--surface)" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="1.25"/>'+shapes[i]+'</g>'
  })
  el.innerHTML=s+'</svg>'
  el.querySelectorAll('g[role]').forEach((g,k)=>{
-  g.onpointerenter=e=>{if(e.pointerType!=='touch')show(k)}
-  g.onpointerleave=e=>{if(e.pointerType!=='touch'){clearTimeout(leaveTimer);leaveTimer=setTimeout(revert,180)}}
-  g.onfocus=()=>show(k)
-  g.onclick=()=>{clearTimeout(leaveTimer);pinned=k;show(k)}
-  g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();if(pinned===k){pinned=null;clear()}else{pinned=k;show(k)}}}
+  g.onpointerenter=e=>{if(e.pointerType!=='touch'){hovered=k;sync()}}
+  g.onfocus=()=>{hovered=k;sync()}
+  g.onclick=()=>togglePin(k)
+  g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();togglePin(k)}}
  })
- if(points[selected]) updateLinks(selected,nearestGroups(selected))
+ if(cur!==null&&points[cur]) updateLinks(cur,nearestGroups(cur))
 }
-$('#plot').onpointerleave=e=>{if(e.pointerType!=='touch')revert()}
-$('#plot').onfocusout=e=>{if(!$('#plot').contains(e.relatedTarget))revert()}
-document.addEventListener('click',e=>{
- if(e.target.closest('g[role],#readout,aside,nav,.filters,details,a,button,input,select,label'))return
- if(pinned!==null||selected!==null){pinned=null;clear()}
-})
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&(pinned!==null||selected!==null)){pinned=null;clear()}
-})
+$('#plot').onpointerleave=e=>{if(e.pointerType!=='touch'&&hovered!==null){hovered=null;sync()}}
+$('#plot').onfocusout=e=>{if(!$('#plot').contains(e.relatedTarget)&&hovered!==null){hovered=null;sync()}}
+$('#plot').onclick=e=>{if(!e.target.closest('g[role]'))dismiss()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
 plans.forEach((_,j)=>{reset(j);$('#p'+j).onchange=()=>{reset(j);api=false;render()}})
 document.querySelectorAll('input').forEach(i=>i.oninput=()=>{if(i.id==='use')plans.forEach((_,j)=>$('#u'+j).value=i.value);api=false;render()})
 $('#raw').onclick=()=>{api=true;render()};$('#adjust').onclick=()=>{api=false;render()}
