@@ -180,13 +180,10 @@ aside{
  background:var(--bg);
 }
 .aside-title{
- font:600 11px/1 var(--sans);
- text-transform:uppercase;
- letter-spacing:.08em;
+ font:650 14px/1.2 var(--sans);
+ letter-spacing:-.02em;
  color:var(--ink);
- padding-bottom:10px;
  margin-bottom:14px;
- border-bottom:1px solid var(--border-dark);
 }
 
 /* Chart area */
@@ -340,7 +337,7 @@ input[type=range]{
 }
 input[type=range]::-webkit-slider-runnable-track{
  height:2px;
- background:var(--border-dark);
+ background:var(--border);
 }
 input[type=range]::-webkit-slider-thumb{
  -webkit-appearance:none;
@@ -356,7 +353,7 @@ input[type=range]:active::-webkit-slider-thumb{
 }
 input[type=range]::-moz-range-track{
  height:2px;
- background:var(--border-dark);
+ background:var(--border);
 }
 input[type=range]::-moz-range-thumb{
  width:12px;
@@ -366,19 +363,18 @@ input[type=range]::-moz-range-thumb{
  border-radius:1px;
 }
 
-output{font:650 13.5px var(--sans);color:var(--ink)}
+output{font:650 13px var(--sans);color:var(--ink)}
+aside h2{
+ font:600 12px/1.25 var(--sans);
+ letter-spacing:-.005em;
+ color:var(--ink-2);
+}
 #usage{
  padding-bottom:14px;
- border-bottom:1px solid var(--border);
+ border-bottom:1px solid var(--border-subtle);
 }
 .plan{
- margin-top:18px;
-}
-.plan h2{
- font:600 11.5px/1.2 var(--sans);
- text-transform:uppercase;
- letter-spacing:.06em;
- color:var(--ink-2);
+ margin-top:16px;
 }
 .plan select{
  width:100%;
@@ -409,9 +405,9 @@ output{font:650 13.5px var(--sans);color:var(--ink)}
 }
 #usage .row.muted{font:400 11.5px var(--sans)}
 #usageNote{
- margin-top:14px;
+ margin-top:16px;
  padding-top:12px;
- border-top:1px solid var(--border);
+ border-top:1px solid var(--border-subtle);
  grid-column:1/-1;
  font-size:12px;
  line-height:1.45;
