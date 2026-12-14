@@ -200,7 +200,14 @@ aside{
  border-bottom:1px solid var(--border-subtle);
 }
 .key span{white-space:nowrap;display:inline-flex;align-items:center}
-.symbol{font-size:14px;margin-right:6px;line-height:1}
+.sym{
+ display:inline-block;
+ width:10px;
+ height:10px;
+ margin-right:6px;
+ vertical-align:-1px;
+ flex-shrink:0;
+}
 #plot{position:relative;height:clamp(420px,52vh,620px);margin-top:10px}
 svg{display:block;overflow:visible;font-variant-numeric:tabular-nums}
 svg text{font:11.5px var(--sans);fill:var(--muted)}
@@ -295,14 +302,6 @@ svg .tag{
  text-align:left;
  color:var(--ink-2);
 }
-#readout .sym{
- display:inline-block;
- width:10px;
- height:10px;
- margin-right:6px;
- vertical-align:-1px;
- flex-shrink:0;
-}
 #readout .delta{
  display:inline-block;
  min-width:44px;
@@ -386,7 +385,7 @@ aside h2{
  font:400 13px/1.45 var(--sans);
  margin-top:3px;
 }
-.metric b{font-weight:650}
+.metric b{font-weight:650;display:inline-flex;align-items:center}
 .switch{
  display:flex;
  align-items:center;
@@ -718,9 +717,11 @@ function compare(ratios){
  }
 }
 const money=x=>'$'+Number(x.toPrecision(3)),mult=x=>Number(x.toPrecision(3))+'×'
+const shapes=['<circle r="4.6"/>','<path d="M0 -6.2L6.2 4.6H-6.2Z"/>','<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>','<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>']
+const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
 let api=false,selected=4
 names.forEach((name,i)=>{
- $('#legend').innerHTML+='<span><b class="symbol" style="color:'+colors[i]+'">'+symbols[i]+'</b>'+name+'</span>'
+ $('#legend').innerHTML+='<span>'+symIcon(i)+name+'</span>'
  $('#inputs').innerHTML+='<label>'+name+'<input id="w'+i+'" type="number" min="0.01" max="1000000" step="any"></label>'
 })
 plans.forEach((list,j)=>{
@@ -743,7 +744,7 @@ function render(){
  const ratios=names.map((n,i)=>{
  let j=provider(i),[,fee,w]=tier(j),input=$('#w'+i),week=input.validity.valid&&+input.value>0?+input.value:w
  let used=+(split?$("#u"+j):$("#use")).value/100;let r=week*52/12*(i===0&&$('#boost').checked?3:1)/fee
- $('#m'+j).innerHTML+='<div class="row metric"><b style="color:'+colors[i]+'">'+symbols[i]+' '+['Astra','Sol','Opus','Neon'][i]+'</b><span>'+mult(r*used)+' <small>/ '+mult(r)+' full</small></span></div>'
+ $('#m'+j).innerHTML+='<div class="row metric"><b style="color:'+colors[i]+'">'+symIcon(i)+['Astra','Sol','Opus','Neon'][i]+'</b><span>'+mult(r*used)+' <small>/ '+mult(r)+' full</small></span></div>'
  return r*used
  })
  compare(ratios)
@@ -805,8 +806,6 @@ function updateLinks(k,groups){
  const layer=$('#links')
  if(layer) layer.innerHTML=lines.join('')
 }
-const shapes=['<circle r="5"/>','<path d="M0 -6.5L6.5 4.8H-6.5Z"/>','<rect x="-4.5" y="-4.5" width="9" height="9"/>','<path d="M0 -6.5L6.5 0 0 6.5 -6.5 0Z"/>']
-const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
 function show(k){
  selected=k;const p=points[k],groups=nearestGroups(k)
  updateLinks(k,groups)
