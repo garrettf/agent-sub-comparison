@@ -699,7 +699,7 @@ function changeBench(){
  $('#note').textContent=config[mode][4]
  $('h1').textContent='Benchmark score vs. cost per '+(mode==='bug'?'sweep':'task')
  for(const id in config) $('#'+id+'Row').classList.toggle('active',mode===id)
- selected=mode==="native"?0:4
+ selected=mode==='native'?0:matchMedia('(max-width:720px)').matches?1:4
  render()
 }
 $('#bench').onchange=changeBench
