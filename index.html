@@ -2,13 +2,16 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fafafa">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0c">
 <title>Benchmark score vs. cost per task</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400..700&display=swap">
 <style>
 :root{
+ color-scheme:light dark;
  --bg:#fafafa;
  --surface:#ffffff;
  --surface-alt:#f4f4f5;
@@ -19,7 +22,47 @@
  --border-subtle:#e4e4e7;
  --border-dark:#18181b;
  --active-bg:#f4f4f6;
+ --primary-row:#e8e8ee;
+ --grid:#e4e4e7;
+ --win-bg:#eaf5ef;
+ --win-ink:#165b33;
+ --good:#166534;
+ --bad:#b91c1c;
+ --btn-active-bg:#18181b;
+ --btn-active-ink:#ffffff;
+ --c0:#007761;
+ --c1:#7c4dff;
+ --c2:#c84b1f;
+ --c3:#1d5fd6;
+ --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2318181b' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
  --sans:"IBM Plex Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#0a0a0c;
+  --surface:#111114;
+  --surface-alt:#1a1a1f;
+  --ink:#f4f4f6;
+  --ink-2:#c4c4cc;
+  --muted:#8a8a96;
+  --border:#2c2c34;
+  --border-subtle:#1f1f25;
+  --border-dark:#52525e;
+  --active-bg:#19191f;
+  --primary-row:#23232c;
+  --grid:#1f1f26;
+  --win-bg:#0f291e;
+  --win-ink:#6ee7b7;
+  --good:#4ade80;
+  --bad:#f87171;
+  --btn-active-bg:#f4f4f6;
+  --btn-active-ink:#0a0a0c;
+  --c0:#2dd4bf;
+  --c1:#a78bfa;
+  --c2:#fb923c;
+  --c3:#60a5fa;
+  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f4f4f6' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
+ }
 }
 *{box-sizing:border-box}
 html{
@@ -85,7 +128,7 @@ select{
  appearance:none;
  -webkit-appearance:none;
  padding-right:28px;
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2318181b' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
+ background-image:var(--chevron);
  background-repeat:no-repeat;
  background-position:right 10px center;
 }
@@ -123,8 +166,8 @@ nav button{
  background:transparent;
 }
 nav button[aria-pressed=true]{
- background:var(--border-dark);
- color:#ffffff;
+ background:var(--btn-active-bg);
+ color:var(--btn-active-ink);
 }
 @media (hover:hover) and (pointer:fine){
  nav button[aria-pressed=false]:hover{background:var(--surface-alt);color:var(--ink)}
@@ -215,7 +258,7 @@ svg .axis-title{font:500 11.5px var(--sans);fill:var(--ink-2)}
 svg .tag{
  font:600 11px var(--sans);
  paint-order:stroke;
- stroke:#ffffff;
+ stroke:var(--surface);
  stroke-width:4;
  stroke-linejoin:round;
 }
@@ -288,7 +331,7 @@ svg .tag{
 #readout .has-time thead th:first-child{width:30%}
 #readout tbody tr:last-child td{border-bottom:0}
 #readout tbody tr.is-primary{
- background:#e8e8ee;
+ background:var(--primary-row);
 }
 #readout tbody tr.is-primary td{
  font-weight:650;
@@ -296,7 +339,7 @@ svg .tag{
  border-bottom-color:var(--border);
 }
 #readout tbody tr.is-primary td:first-child{
- box-shadow:inset 3px 0 0 var(--border-dark);
+ box-shadow:inset 3px 0 0 var(--ink);
 }
 #readout td:first-child{
  text-align:left;
@@ -311,8 +354,8 @@ svg .tag{
  text-align:right;
  color:var(--muted);
 }
-#readout .delta.good{color:#166534}
-#readout .delta.bad{color:#b91c1c}
+#readout .delta.good{color:var(--good)}
+#readout .delta.bad{color:var(--bad)}
 #readout .subline{
  padding:6px 10px;
  border-top:1px solid var(--border);
@@ -344,11 +387,11 @@ input[type=range]::-webkit-slider-thumb{
  height:12px;
  margin-top:-5px;
  background:var(--surface);
- border:1.5px solid var(--border-dark);
+ border:1.5px solid var(--ink);
  border-radius:1px;
 }
 input[type=range]:active::-webkit-slider-thumb{
- background:var(--border-dark);
+ background:var(--ink);
 }
 input[type=range]::-moz-range-track{
  height:2px;
@@ -358,7 +401,7 @@ input[type=range]::-moz-range-thumb{
  width:12px;
  height:12px;
  background:var(--surface);
- border:1.5px solid var(--border-dark);
+ border:1.5px solid var(--ink);
  border-radius:1px;
 }
 
@@ -451,8 +494,8 @@ details tbody td:first-child{font-weight:500}
  border-bottom:1px solid var(--border-dark);
  padding-bottom:10px;
 }
-#compare thead th:nth-child(2){color:#007761}
-#compare thead th:nth-child(3){color:#c84b1f}
+#compare thead th:nth-child(2){color:var(--c0)}
+#compare thead th:nth-child(3){color:var(--c2)}
 #compare th:first-child{width:19%}
 #compare td:nth-child(4){width:30%;color:var(--ink-2)}
 #compare :is(th,td):is(:nth-child(2),:nth-child(3)){
@@ -471,14 +514,14 @@ details tbody td:first-child{font-weight:500}
  color:var(--muted);
 }
 #compare tbody td.win b{
- background:#eaf5ef;
- color:#165b33;
+ background:var(--win-bg);
+ color:var(--win-ink);
  font-weight:650;
 }
 #compare td:nth-child(5){color:var(--muted);font-size:13px}
 #compare small{display:block;margin-top:3px;padding-inline:6px;font-size:11.5px}
 #compare .active{background:var(--active-bg)}
-#compare .active th:first-child{box-shadow:inset 2px 0 0 var(--border-dark)}
+#compare .active th:first-child{box-shadow:inset 2px 0 0 var(--ink)}
 .rank{
  display:inline-block;
  font:600 11.5px var(--sans);
@@ -597,8 +640,8 @@ footer{
   color:var(--muted);
   margin-bottom:2px;
  }
- #compare tbody td:nth-child(2)::before{color:#007761}
- #compare tbody td:nth-child(3)::before{color:#c84b1f}
+ #compare tbody td:nth-child(2)::before{color:var(--c0)}
+ #compare tbody td:nth-child(3)::before{color:var(--c2)}
  #compare tbody td:is(:nth-child(4),:nth-child(5)){margin-top:4px}
 }
 @media (max-width:650px){
@@ -659,7 +702,7 @@ footer{
 <footer>Original comparison from <a href="https://artificialanalysis.ai/models/comparisons?compare=gpt-6-3-astra%2Cclaude-opus-5-5%2Cgemini-4-neon&models=gemini-4-neon-low%2Cgpt-6-3-astra-low%2Cgpt-6-3-astra%2Cgpt-6-3-astra-xhigh%2Cgemini-4-neon-medium%2Cclaude-opus-5-5-low%2Cgpt-6-3-astra-high%2Cgemini-4-neon%2Cgpt-6-2-sol-medium%2Cgpt-6-3-astra-medium%2Cgemini-4-neon-high%2Cgpt-6-2-sol-high%2Cclaude-opus-5-5-xhigh%2Cclaude-opus-5-5-medium%2Cclaude-opus-5-5-high%2Cclaude-opus-5-5">Artificial Analysis</a> · Subscription costs are estimates. Select a point for exact values.</footer>
 </main>
 <script>
-const $=s=>document.querySelector(s),names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.5','Gemini 4 Neon'],colors=['#007761','#7c4dff','#c84b1f','#1d5fd6'],symbols=['●','▲','■','◆']
+const $=s=>document.querySelector(s),names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.5','Gemini 4 Neon'],colors=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'],symbols=['●','▲','■','◆']
 const plans=[
 [['Plus',20,53],['Pro',100,530],['Pro',200,1095],['Pro',500,2650]],
 [['Pro',20,170],['Max',100,785],['Ultra',200,1590]],
@@ -800,7 +843,7 @@ function updateLinks(k,groups){
    if(item.isPrimary)return
    compared.add(item.idx)
    if(gi>0){
-    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="#18181b" stroke-opacity=".3" stroke-width="1.15" stroke-dasharray="2 3"/>')
+    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.15" stroke-dasharray="2 3"/>')
    }
   })
  })
@@ -838,7 +881,7 @@ function draw(){
  const [axis,minY,maxY,step]=config[mode]
  const vals=points.map(p=>p.v),lo=Math.log10(Math.min(...vals, ...points.map(p=>api?p.c:p.floor)))-.11,hi=Math.log10(Math.max(1.5,...vals))+.12
  const X=v=>L+(R-L)*(Math.log10(v)-lo)/(hi-lo),Y=v=>T+(B-T)*(maxY-v)/(maxY-minY)
- let s='<svg width="100%" height="100%" aria-label="'+axis+' versus cost per task"><g stroke="#e4e4e7" stroke-width="1">'
+ let s='<svg width="100%" height="100%" aria-label="'+axis+' versus cost per task"><g stroke="var(--grid)" stroke-width="1">'
  let labels='<text class="axis-title" x="0" y="16">'+axis+' ↑</text>'
  for(let v=Math.ceil(minY/step)*step;v<=maxY;v+=step){
  s+='<path d="M'+L+' '+Y(v)+'H'+R+'"/>'
@@ -851,7 +894,7 @@ function draw(){
  last=x;s+='<path d="M'+x+' '+T+'V'+B+'"/>'
  labels+='<text text-anchor="middle" x="'+x+'" y="'+(B+18)+'">'+money(v)+'</text>'
  }
- s+='</g><path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="#18181b" stroke-width="1"/>'+labels+'<text class="axis-title" text-anchor="middle" x="'+W/2+'" y="'+(H-6)+'">'+(api?'API':'Effective')+' cost per '+(mode==='bug'?'sweep':'task')+' · USD, log scale</text>'
+ s+='</g><path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="var(--border-dark)" stroke-width="1"/>'+labels+'<text class="axis-title" text-anchor="middle" x="'+W/2+'" y="'+(H-6)+'">'+(api?'API':'Effective')+' cost per '+(mode==='bug'?'sweep':'task')+' · USD, log scale</text>'
  points.forEach(p=>{p.x=X(p.v);p.h=Y(p.y)})
  colors.forEach((c,i)=>s+='<polyline fill="none" stroke="'+c+'" stroke-opacity=".72" stroke-width="1.75" points="'+points.filter(p=>p.i===i).map(p=>p.x+','+p.h).join(' ')+'"/>')
  s+='<g id="links" pointer-events="none"></g>'
@@ -865,7 +908,7 @@ function draw(){
  }
  })
  points.forEach(({x,h,i,name,v,y},k)=>{
- s+='<g transform="translate('+x+' '+h+')" class="'+(k===selected?'is-selected':'')+'" tabindex="0" role="button" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="#ffffff" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="#18181b" stroke-width="1.25"/>'+shapes[i]+'</g>'
+ s+='<g transform="translate('+x+' '+h+')" class="'+(k===selected?'is-selected':'')+'" tabindex="0" role="button" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+colors[i]+'" stroke="var(--surface)" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="1.25"/>'+shapes[i]+'</g>'
  })
  el.innerHTML=s+'</svg>'
  el.querySelectorAll('g[role]').forEach((g,k)=>{g.onpointerenter=g.onfocus=g.onclick=()=>show(k);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(k)}}})
