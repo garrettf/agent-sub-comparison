@@ -31,6 +31,7 @@
  --c1:#7c4dff;
  --c2:#c84b1f;
  --c3:#1d5fd6;
+ --c4:#a84a68;
  --sans:"IBM Plex Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){
@@ -54,6 +55,7 @@
   --c1:#a78bfa;
   --c2:#fb923c;
   --c3:#60a5fa;
+  --c4:#e87ea1;
  }
 }
 *{box-sizing:border-box}
@@ -311,6 +313,14 @@ input[type=range]::-moz-range-thumb{
  border-radius:1px;
  margin-right:6px;
  vertical-align:0;
+ flex-shrink:0;
+}
+.sym{
+ display:inline-block;
+ width:10px;
+ height:10px;
+ margin-right:5px;
+ vertical-align:-1px;
  flex-shrink:0;
 }
 
@@ -679,7 +689,7 @@ footer{
 <main>
 <header>
  <div class="eyebrow">
-  <span>CODING AGENT SUBSCRIPTIONS &nbsp;/&nbsp; 13 DEC 2026</span>
+  <span>CODING AGENT SUBSCRIPTIONS &nbsp;/&nbsp; 22 DEC 2026</span>
   <a href="index.html">Open full scatter explorer →</a>
  </div>
  <h1 id="headline"></h1>
@@ -733,7 +743,7 @@ footer{
  </div>
  <div class="legend" id="legend"></div>
  <div class="bench-list" id="benchList"></div>
- <button class="toggle-more" id="toggleMore" aria-expanded="false">Show AA Intelligence Index (general-purpose)</button>
+ <button class="toggle-more" id="toggleMore" aria-expanded="false">Show AA Intelligence Index v5.1 (general-purpose)</button>
 </section>
 
 <section class="panel">
@@ -768,6 +778,7 @@ footer{
   </div>
  </div>
  <div class="bench-pills" id="benchPills"></div>
+ <div class="legend" id="curveLegend"></div>
  <div id="plot"></div>
  <div id="curveReadout" aria-live="polite"></div>
 </section>
@@ -775,60 +786,63 @@ footer{
 <details>
  <summary>Assumptions, editable weekly allowances &amp; caveats</summary>
  <div class="details-body">
-  <p><b>Matching rule.</b> For Opus 5.5 and Neon 4, we pick the cheapest effort setting that reaches within 0.6 points of Astra’s score. If no setting of that model gets within 0.6 points, we show its highest-scoring setting (marked dashed).</p>
+  <p><b>Matching rule.</b> For Opus 5.6 and Neon 4, we pick the cheapest effort setting that reaches within 0.6 points of Astra’s score. If no setting of that model gets within 0.6 points, we show its highest-scoring setting (marked dashed). Opus 5.5 is also plotted (dashed curve) in the effort explorer above for before/after comparison.</p>
   <p><b>Weekly API allowance estimates (pre-boost).</b> Edit any value to match your actual quota; switching plan tiers resets to defaults.</p>
   <div class="inputs-grid" id="inputs"></div>
-  <p><b>Formula.</b> Effective cost per task = API cost × monthly fee ÷ (weekly API value × 52/12 × usage fraction × boost). Tasks per month = monthly fee ÷ effective cost per task. Assumes you spend the used share of your plan on that model alone; Astra and Sol share one Codex pool.</p>
-  <p><b>Sources &amp; caveats.</b> Benchmark scores and API costs from <a href="https://artificialanalysis.ai/models/comparisons?compare=gpt-6-3-astra%2Cclaude-opus-5-5%2Cgemini-4-neon">Artificial Analysis</a>, <a href="https://cursor.com/cursorbench">CursorBench</a>, and <a href="https://github.com/phuryn/bug-hunt-bench">Bug Hunt Bench</a>. Plan allowances from <a href="https://wokey.ai/codex-usage-limits">Wokey</a>, <a href="https://www.subvalue.app/">Subvalue</a>, and <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">OpenAI</a>. Terminal-Bench Native and AA Coding Agent Index aren’t shown in the cards above because neither publishes effort breakdowns for Opus (both are in <a href="index.html">index.html</a>). Costs include failed attempts; short-window rate limits can reduce usable capacity. CursorBench plan costs are hypothetical (Cursor chooses context/tools).</p>
+  <p><b>Formula.</b> Effective cost per task = API cost × monthly fee ÷ (weekly API value × 52/12 × usage fraction × boost). Tasks per month = monthly fee ÷ effective cost per task. Assumes you spend the used share of your plan on that model alone; Astra and Sol share one Codex pool, and Opus 5.6 and 5.5 share one Claude Code pool.</p>
+  <p><b>Sources &amp; caveats.</b> Benchmark scores and API costs from <a href="https://artificialanalysis.ai/models/comparisons?compare=gpt-6-3-astra%2Cclaude-opus-5-6%2Cclaude-opus-5-5%2Cgemini-4-neon">Artificial Analysis</a> (Intelligence Index v5.1), <a href="https://cursor.com/cursorbench">CursorBench</a>, and <a href="https://github.com/phuryn/bug-hunt-bench">Bug Hunt Bench</a>. Plan allowances from <a href="https://wokey.ai/codex-usage-limits">Wokey</a> (Claude Dec 14–21: $213 Pro, $785 Max, $2,045 Ultra; Codex pre-boost baseline), <a href="https://www.subvalue.app/">Subvalue</a>, and <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">OpenAI</a>. Anthropic’s temporary 2× holiday promo (Dec 21–Jan 3) is excluded from defaults. Terminal-Bench Native (Opus 5.6 not yet on Harbor) and AA Coding Agent Index v2.1 are in <a href="index.html">index.html</a>. Costs include failed attempts; short-window rate limits can reduce usable capacity. CursorBench plan costs are hypothetical (Cursor chooses context/tools).</p>
  </div>
 </details>
 
 <footer>
- <span>Data snapshot: Dec 13, 2026 · Subscription costs are estimates based on measured weekly quotas.</span>
+ <span>Data snapshot: Dec 22, 2026 · Subscription costs are estimates based on measured weekly quotas.</span>
  <a href="index.html">Full explorer &amp; benchmark review notes →</a>
 </footer>
 </main>
 
 <script>
 const $=s=>document.querySelector(s)
-const names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.5','Gemini 4 Neon']
-const shortNames=['Astra 6.3','Sol 6.2','Opus 5.5','Neon 4']
-const colors=['var(--c0)','var(--c1)','var(--c2)','var(--c3)']
-const shapes=['<circle r="4.6"/>','<path d="M0 -6L6 4.4H-6Z"/>','<rect x="-4.2" y="-4.2" width="8.4" height="8.4"/>','<path d="M0 -6.2L6.2 0 0 6.2 -6.2 0Z"/>']
+const names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.6','Claude Opus 5.5','Gemini 4 Neon']
+const shortNames=['Astra 6.3','Sol 6.2','Opus 5.6','Opus 5.5','Neon 4']
+const colors=['var(--c0)','var(--c1)','var(--c2)','var(--c4)','var(--c3)']
+const shapes=['<circle r="4.6"/>','<path d="M0 -6L6 4.4H-6Z"/>','<rect x="-4.2" y="-4.2" width="8.4" height="8.4"/>','<rect x="-3.7" y="-3.7" width="7.4" height="7.4" fill="var(--surface)" stroke="var(--c4)" stroke-width="2"/>','<path d="M0 -6.2L6.2 0 0 6.2 -6.2 0Z"/>']
+const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
 
 // Tiers: 0 = $20, 1 = $100, 2 = $200
 const plans=[
  [['Plus',20,53],['Pro 100',100,530],['Pro 200',200,1095]],
- [['Pro',20,170],['Max',100,785],['Ultra',200,1590]],
+ [['Pro',20,213],['Max',100,785],['Ultra',200,2045]],
  [['Pro',19.99,120],['Ultra 5×',99.99,600],['Ultra 20×',199.99,2400]]
 ]
-const provider=i=>Math.max(0,i-1)
+const provider=i=>[0,0,1,1,2][i]
 const providerLabel=['Codex','Claude Code','Antigravity']
 
+// AA Intelligence Index v5.1 (Dec 22 2026)
 const base=[
- [['low',43.2449,.385399],['medium',57.2415,1.013575],['high',61.052,1.950968],['xhigh',62.1655,2.737132],['max',64.0301,6.130936]],
- [['medium',52.4252,.406056],['high',54.8394,.563645]],
- [['low',34.7528,.975529],['medium',48.2586,2.451089],['high',51.7855,3.464662],['xhigh',57.5154,6.047194],['max',59.125,10.03641]],
- [['low',44.0832,.881896],['medium',54.9128,1.904556],['high',59.821,3.74275],['xhigh',61.5498,6.444838]]
+ [['low',38.6283,.407715],['medium',53.6788,1.204637],['high',57.64,2.391623],['xhigh',58.9294,3.366667],['max',61.4583,8.064725]],
+ [['medium',47.8942,.473636],['high',51.0595,.648327]],
+ [['low',58.7071,1.443154],['medium',58.9124,1.622437],['high',61.2018,2.198453],['xhigh',61.9853,3.477061],['max',64.8221,11.557825]],
+ [['low',31.7665,1.164315],['medium',44.7076,2.911699],['high',47.642,4.166622],['xhigh',53.5729,7.398022],['max',55.1326,12.222115]],
+ [['low',38.7965,1.016435],['medium',50.5079,2.179296],['high',56.8318,4.388681],['xhigh',59.1047,7.520994]]
 ].flatMap((list,i)=>list.map(([e,y,c])=>({i,e,y,c})))
 
 const sets={
- fc:[[23.250429,0.41399],[44.775556,1.186037],[44.953005,2.556713],[44.646086,3.751287],[48.361995,7.781278],[41.398485,0.45774],[40.224899,0.657918],[15.837828,0.627124],[33.079318,1.709389],[35.927854,2.488476],[44.226111,6.493906],[46.898914,13.455158],[26.949015,1.164611],[36.926843,2.423896],[43.277273,4.912054],[44.41053,8.648134]],
- cursor:[[44.5,.71],[56.5,1.86],[62.1,4.27],[64.4,6.49],[67.7,11.36],[50.5,.79],[53,1.06],[42.7,1.43],[50,2.85],[54.5,3.87],[56.7,6.54],[58.1,11.88],[45.5,1.26],[57.7,3.07],[63.7,6.54],[65.4,10.67]],
- tb:[[48.484848,0.550607],[60.606061,1.256602],[64.141414,2.389858],[66.666667,3.096443],[66.161616,5.302635],[53.535354,0.677489],[58.080808,0.770567],[31.313131,2.07765],[53.030303,4.042979],[56.060606,5.118905],[59.59596,8.778356],[59.090909,13.109276],[32.828283,1.581312],[55.050505,2.924153],[63.636364,4.91971],[65.151515,6.696523]],
- bug:[[50.3,8.23],[52,11.10],[59.7,19.32],[63.3,23.27],[64.7,27.16],[45.7,3.22],[49.7,4.14],[22.3,8.34],[30.3,15.68],[31.7,22.25],[36,34.98],[41.7,58.53],[29.7,5.03],[44,11.26],[57.6,31.71],[60.4,34.13]]
+ fc:[[23.250429,0.41399],[44.775556,1.186037],[44.953005,2.556713],[44.646086,3.751287],[48.361995,7.781278],[41.398485,0.45774],[40.224899,0.657918],[54.347121,1.271837],[52.925606,1.386382],[53.223763,1.836562],[53.238333,3.273457],[50.874217,13.647614],[15.837828,0.627124],[33.079318,1.709389],[35.927854,2.488476],[44.226111,6.493906],[46.898914,13.455158],[26.949015,1.164611],[36.926843,2.423896],[43.277273,4.912054],[44.41053,8.648134]],
+ cursor:[[44.5,.71],[56.5,1.86],[62.1,4.27],[64.4,6.49],[67.7,11.36],[50.5,.79],[53,1.06],[58.9,2.27],[58.6,2.56],[61,3.25],[60.9,4.62],[63.9,15.62],[42.7,1.43],[50,2.85],[54.5,3.87],[56.7,6.54],[58.1,11.88],[45.5,1.26],[57.7,3.07],[63.7,6.54],[65.4,10.67]],
+ tb:[[48.484848,0.550607],[60.606061,1.256602],[64.141414,2.389858],[66.666667,3.096443],[66.161616,5.302635],[53.535354,0.677489],[58.080808,0.770567],[64.646465,1.459855],[66.161616,1.549511],[67.676768,2.065933],[68.686869,3.322633],[73.232323,10.310316],[31.313131,2.07765],[53.030303,4.042979],[56.060606,5.118905],[59.59596,8.778356],[59.090909,13.109276],[32.828283,1.581312],[55.050505,2.924153],[63.636364,4.91971],[65.151515,6.696523]],
+ bug:[[50.3,8.23],[52,11.10],[59.7,19.32],[63.3,23.27],[64.7,27.16],[45.7,3.22],[49.7,4.14],[51.3,17.95],[51,18.29],[52.7,22.25],[58,34.95],[64.3,216.14],[22.3,8.34],[30.3,15.68],[31.7,22.25],[36,34.98],[41.7,58.53],[29.7,5.03],[44,11.26],[57.6,31.71],[60.4,34.13]]
 }
 
 const benchmarks=[
- {id:'fc',name:'FrontierCode-AA 2.0',short:'FrontierCode 2.0',core:true,unit:'%',per:'task',minY:13,maxY:51,step:10,url:'https://artificialanalysis.ai/evaluations/frontiercode-2-0',desc:'132 real-repo tasks graded on design, edge cases & tests'},
+ {id:'fc',name:'FrontierCode-AA 2.0',short:'FrontierCode 2.0',core:true,unit:'%',per:'task',minY:13,maxY:57,step:10,url:'https://artificialanalysis.ai/evaluations/frontiercode-2-0',desc:'132 real-repo tasks graded on design, edge cases & tests'},
  {id:'cursor',name:'CursorBench 4.1',short:'CursorBench 4.1',core:true,unit:'%',per:'task',minY:40,maxY:70,step:10,url:'https://cursor.com/cursorbench',desc:'Underspecified multi-file edits (plan cost hypothetical)'},
- {id:'tb',name:'Terminal-Bench 4.1 · AA',short:'TB 4.1 AA',core:true,unit:'%',per:'task',minY:28,maxY:70,step:10,url:'https://artificialanalysis.ai/evaluations/terminalbench-4-1',desc:'66 shell tasks in a shared harness (mini-swe-agent)'},
+ {id:'tb',name:'Terminal-Bench 4.1 · AA',short:'TB 4.1 AA',core:true,unit:'%',per:'task',minY:28,maxY:76,step:10,url:'https://artificialanalysis.ai/evaluations/terminalbench-4-1',desc:'66 shell tasks in a shared harness (mini-swe-agent)'},
  {id:'bug',name:'Bug Hunt Bench',short:'Bug Hunt',core:true,unit:' / 105',per:'sweep',minY:20,maxY:70,step:10,url:'https://github.com/phuryn/bug-hunt-bench',desc:'Repo-wide bug discovery & patching across two codebases'},
- {id:'aa',name:'AA Intelligence Index',short:'Intelligence Index',core:false,unit:' pts',per:'task',minY:32,maxY:66,step:10,url:'https://artificialanalysis.ai/methodology/intelligence-benchmarking',desc:'General-purpose index across 9 evaluations'}
+ {id:'aa',name:'AA Intelligence Index v5.1',short:'Intelligence Index',core:false,unit:' pts',per:'task',minY:29,maxY:67,step:10,url:'https://artificialanalysis.ai/methodology/intelligence-benchmarking',desc:'General-purpose index across 9 evaluations (v5.1)'}
 ]
 
 let eff='medium',tierIdx=1,api=false,boostOn=true,usagePct=75,showExtra=false,curveBench='fc',activePt=null
-let weekly=[530,530,785,600]
+let weekly=[530,530,785,785,600]
 
 function getPoints(id){
  if(id==='aa') return base.map(p=>({...p}))
@@ -837,7 +851,7 @@ function getPoints(id){
 
 function getRatios(){
  const used=usagePct/100
- return [0,1,2,3].map(i=>{
+ return [0,1,2,3,4].map(i=>{
   const j=provider(i)
   const [,fee]=plans[j][tierIdx]
   const w=weekly[i]
@@ -873,7 +887,7 @@ function initInputs(){
 }
 
 function resetWeeklyToTier(){
- weekly=[0,1,2,3].map(i=>plans[provider(i)][tierIdx][2])
+ weekly=[0,1,2,3,4].map(i=>plans[provider(i)][tierIdx][2])
  names.forEach((_,i)=>{const el=$('#w'+i);if(el)el.value=weekly[i]})
 }
 
@@ -890,10 +904,10 @@ function render(){
   const pts=getPoints(b.id)
   const a=pts.find(p=>p.i===0&&p.e===eff)
   const o=matchModel(pts,2,a.y)
-  const n=matchModel(pts,3,a.y)
+  const n=matchModel(pts,4,a.y)
   const ca=a.c/(api?1:R[0].eff)
   opusMults.push((o.p.c/(api?1:R[2].eff))/ca)
-  neonMults.push((n.p.c/(api?1:R[3].eff))/ca)
+  neonMults.push((n.p.c/(api?1:R[4].eff))/ca)
   if(!o.caught) opusShort.push(b.short)
   if(!n.caught) neonShort.push(b.short)
  })
@@ -905,31 +919,31 @@ function render(){
 
  // Headline
  if(api){
-  $('#headline').innerHTML=`Even on API prices, matching <span class="accent">Astra ${eff}</span> costs ${vsMore(minOp,maxOp)} on Opus`
-  $('#subhead').textContent=`Comparing the cheapest setting of each model that matches Astra 6.3 ${eff}’s score across 4 coding suites (${vsMore(minNe,maxNe)} on Neon). Switch to Subscription to see allowances compound it.`
- } else if(minOp>=2){
-  $('#headline').innerHTML=`On a ${feeLabel} plan, matching <span class="accent">Astra ${eff}</span>’s score costs ${rangeStr(minOp,maxOp)} more on Opus`
-  $('#subhead').textContent=`Comparing apples-to-apples by score (not arbitrary effort labels): matching Astra 6.3 ${eff} costs ${rangeStr(minOp,maxOp)} more on Opus 5.5 and ${rangeStr(minNe,maxNe)} more on Neon 4${opusShort.length?`—and Opus never even catches up on ${opusShort.join(' or ')}`:''}.`
+  $('#headline').innerHTML=`On API prices, matching <span class="accent">Astra ${eff}</span> costs ${vsMore(minOp,maxOp)} on Opus 5.6`
+  $('#subhead').textContent=`Comparing the cheapest setting of each model that matches Astra 6.3 ${eff}’s score across 4 coding suites (${vsMore(minNe,maxNe)} on Neon 4). Switch to Subscription to see allowances shift the gap.`
+ } else if(minOp>=1.5){
+  $('#headline').innerHTML=`On a ${feeLabel} plan, matching <span class="accent">Astra ${eff}</span>’s score costs ${rangeStr(minOp,maxOp)} more on Opus 5.6`
+  $('#subhead').textContent=`Comparing apples-to-apples by score (not arbitrary effort labels): matching Astra 6.3 ${eff} costs ${rangeStr(minOp,maxOp)} more on Opus 5.6 and ${vsMore(minNe,maxNe)} on Neon 4${opusShort.length?`—and Opus 5.6 still falls short on ${opusShort.join(' or ')}`:''}.`
  } else {
-  $('#headline').innerHTML=`Without the 3× boost on ${feeLabel}, matching <span class="accent">Astra ${eff}</span> costs ${vsMore(minOp,maxOp)} on Opus`
-  $('#subhead').textContent=`Comparing the cheapest setting of each model that matches Astra 6.3 ${eff}’s score across all 4 coding suites (${vsMore(minNe,maxNe)} on Neon).`
+  $('#headline').innerHTML=`On ${feeLabel}${boostOn?'':' (no 3× boost)'}, matching <span class="accent">Astra ${eff}</span> costs ${vsMore(minOp,maxOp)} on Opus 5.6`
+  $('#subhead').textContent=`Comparing the cheapest setting of each model that matches Astra 6.3 ${eff}’s score across all 4 coding suites (${vsMore(minNe,maxNe)} on Neon 4).`
  }
 
  // KPIs
  const fcPts=getPoints('fc')
  const fcA=fcPts.find(p=>p.i===0&&p.e===eff)
  const fcO=matchModel(fcPts,2,fcA.y)
- const fcN=matchModel(fcPts,3,fcA.y)
+ const fcN=matchModel(fcPts,4,fcA.y)
  const fcCostA=fcA.c/(api?1:R[0].eff)
  const fcCostO=fcO.p.c/(api?1:R[2].eff)
- const fcCostN=fcN.p.c/(api?1:R[3].eff)
+ const fcCostN=fcN.p.c/(api?1:R[4].eff)
  const budget=plans[0][tierIdx][1]
 
  $('#kpis').innerHTML=`
   <div class="kpi highlight">
-   <div class="kpi-label">To match Astra ${eff} on Opus 5.5</div>
+   <div class="kpi-label">To match Astra ${eff} on Opus 5.6</div>
    <div class="kpi-val">${vsMore(minOp,maxOp)}</div>
-   <div class="kpi-sub">${opusShort.length?`Opus still falls short even at its best on ${opusShort.join(' & ')}.`:'Cheapest Opus setting that matches Astra’s score across 4 coding suites.'}</div>
+   <div class="kpi-sub">${opusShort.length?`Opus 5.6 still falls short even at its best on ${opusShort.join(' & ')}.`:'Cheapest Opus 5.6 setting that matches Astra’s score across 4 coding suites.'}</div>
   </div>
   <div class="kpi">
    <div class="kpi-label">To match Astra ${eff} on Neon 4</div>
@@ -939,12 +953,13 @@ function render(){
   <div class="kpi">
    <div class="kpi-label">${api?'FrontierCode cost (Astra '+eff+')':'FrontierCode tasks / '+feeLabel}</div>
    <div class="kpi-val">${api?fmtCost(fcCostA):fmtInt(budget/fcCostA)+' tasks'}</div>
-   <div class="kpi-sub">${api?`vs. ${fmtCost(fcCostO)} (Opus ${fcO.p.e}) and ${fmtCost(fcCostN)} (Neon ${fcN.p.e}) at ~${fcA.y.toFixed(0)}%.`:`vs. ${fmtInt(budget/fcCostO)} on Opus ${fcO.p.e} and ${fmtInt(budget/fcCostN)} on Neon ${fcN.p.e} at ~${fcA.y.toFixed(0)}%.`}</div>
+   <div class="kpi-sub">${api?`vs. ${fmtCost(fcCostO)} (Opus 5.6 ${fcO.p.e}) and ${fmtCost(fcCostN)} (Neon ${fcN.p.e}) at ~${fcA.y.toFixed(0)}%+.`:`vs. ${fmtInt(budget/fcCostO)} on Opus 5.6 ${fcO.p.e} and ${fmtInt(budget/fcCostN)} on Neon ${fcN.p.e} at ~${fcA.y.toFixed(0)}%+.`}</div>
   </div>
  `
 
  // Legend
- $('#legend').innerHTML=[0,2,3].map(i=>`<span><i class="dot" style="background:${colors[i]}"></i>${names[i]}${api?'':' ('+providerLabel[provider(i)]+' '+plans[provider(i)][tierIdx][0]+')'}</span>`).join('')
+ $('#legend').innerHTML=[0,2,4].map(i=>`<span><i class="dot" style="background:${colors[i]}"></i>${names[i]}${api?'':' ('+providerLabel[provider(i)]+' '+plans[provider(i)][tierIdx][0]+')'}</span>`).join('')
+ $('#curveLegend').innerHTML=names.map((name,i)=>`<span>${symIcon(i)}${name}${i===3?' (prior, dashed)':''}</span>`).join('')
 
  // Benchmark list
  const visibleBenches=showExtra?benchmarks:coreBenches
@@ -957,12 +972,12 @@ function render(){
   const pts=getPoints(b.id)
   const a=pts.find(p=>p.i===0&&p.e===eff)
   const o=matchModel(pts,2,a.y)
-  const n=matchModel(pts,3,a.y)
+  const n=matchModel(pts,4,a.y)
 
   const rows=[
    {i:0,p:a,caught:true,isAstra:true,tag:'Baseline'},
-   {i:2,p:o.p,caught:o.caught,isAstra:false,tag:o.caught?'Cheapest Opus to match':'Best Opus (still behind)'},
-   {i:3,p:n.p,caught:n.caught,isAstra:false,tag:n.caught?'Cheapest Neon to match':'Best Neon (still behind)'}
+   {i:2,p:o.p,caught:o.caught,isAstra:false,tag:o.caught?'Cheapest Opus 5.6 to match':'Best Opus 5.6 (still behind)'},
+   {i:4,p:n.p,caught:n.caught,isAstra:false,tag:n.caught?'Cheapest Neon to match':'Best Neon (still behind)'}
   ].map(r=>{
    const cost=r.p.c/(api?1:R[r.i].eff)
    const tasks=plans[provider(r.i)][tierIdx][1]/cost
@@ -982,8 +997,8 @@ function render(){
       <span class="bench-desc">${b.desc}</span>
      </div>
      <div class="pills">
-      <span class="pill${opRatio<1.05?' neutral':''}">${opRatio>=1.05?`Opus ${fmtMult(opRatio)} pricier${o.caught?'':' & behind'}`:`Opus ${fmtMult(1/opRatio)} cheaper`}</span>
-      <span class="pill${neRatio<1.05?' neutral':''}">${neRatio>=1.05?`Neon ${fmtMult(neRatio)} pricier${n.caught?'':' & behind'}`:`Neon ${fmtMult(1/neRatio)} cheaper`}</span>
+      <span class="pill${opRatio<1.05?' neutral':''}">${opRatio>=1.05?`Opus 5.6 ${fmtMult(opRatio)} pricier${o.caught?'':' & behind'}`:opRatio<=0.95?`Opus 5.6 ${fmtMult(1/opRatio)} cheaper`:'Opus 5.6 ~same cost'}</span>
+      <span class="pill${neRatio<1.05?' neutral':''}">${neRatio>=1.05?`Neon ${fmtMult(neRatio)} pricier${n.caught?'':' & behind'}`:neRatio<=0.95?`Neon ${fmtMult(1/neRatio)} cheaper`:'Neon ~same cost'}</span>
      </div>
     </div>
     <div class="model-rows">
@@ -1023,11 +1038,14 @@ function render(){
  const apiRows=[
   {i:0,p:fcA,label:`${shortNames[0]} · ${fcA.e} (${fcA.y.toFixed(1)}%)`},
   {i:2,p:fcO.p,label:`${shortNames[2]} · ${fcO.p.e} (${fcO.p.y.toFixed(1)}%)`},
-  {i:3,p:fcN.p,label:`${shortNames[3]} · ${fcN.p.e} (${fcN.p.y.toFixed(1)}%)`}
+  {i:4,p:fcN.p,label:`${shortNames[4]} · ${fcN.p.e} (${fcN.p.y.toFixed(1)}%)`}
  ]
  const apiMax=Math.max(...apiRows.map(r=>r.p.c))
+ const opApiRel=fcO.p.c/fcA.c
+ const neApiRel=fcN.p.c/fcA.c
+ const relPhrase=(r,name)=>r>=1.05?`${r.toFixed(1)}× more on ${name}`:r<=0.95?`${(1/r).toFixed(1)}× less on ${name}`:`about the same on ${name}`
  $('#apiFactorTitle').textContent=`FrontierCode 2.0: raw API cost to match Astra ${eff}`
- $('#apiFactorNote').textContent=`Even before subscription discounts, matching Astra ${eff} (${fcA.y.toFixed(1)}%) costs ${(fcO.p.c/fcA.c).toFixed(1)}× more on Opus ${fcO.p.e} and ${(fcN.p.c/fcA.c).toFixed(1)}× more on Neon ${fcN.p.e}.`
+ $('#apiFactorNote').textContent=`Before subscription discounts, matching Astra ${eff} (${fcA.y.toFixed(1)}%) costs ${relPhrase(opApiRel,'Opus 5.6 '+fcO.p.e)} (${fcO.p.y.toFixed(1)}%) and ${relPhrase(neApiRel,'Neon '+fcN.p.e)} (${fcN.p.y.toFixed(1)}%).`
  $('#apiBars').innerHTML=apiRows.map(r=>`
   <div class="hbar-item">
    <div class="hbar-meta"><span><i class="dot" style="background:${colors[r.i]}"></i><b>${r.label}</b></span><b>${fmtCost(r.p.c)} / task</b></div>
@@ -1038,7 +1056,7 @@ function render(){
  $('#subFactorTitle').textContent=`Monthly API value included per ${feeLabel} plan`
  $('#subFactorNote').textContent=`At ${usagePct}% utilization (${boostOn?'with':'without'} Astra’s 3× allowance). Higher = bigger discount off API rates.`
  const subMax=Math.max(...R.map(r=>r.monthlyApi))
- $('#subBars').innerHTML=[0,2,3,1].map(i=>`
+ $('#subBars').innerHTML=[0,2,4,1].map(i=>`
   <div class="hbar-item">
    <div class="hbar-meta"><span><i class="dot" style="background:${colors[i]}"></i><b>${shortNames[i]}</b> · ${providerLabel[provider(i)]} ${plans[provider(i)][tierIdx][0]}</span><b>$${Math.round(R[i].monthlyApi).toLocaleString()}/mo <span class="muted">(${fmtMult(R[i].eff)})</span></b></div>
    <div class="hbar-track"><div class="hbar-fill" style="width:${(R[i].monthlyApi/subMax*100).toFixed(1)}%;background:${colors[i]}"></div></div>
@@ -1048,9 +1066,10 @@ function render(){
  const apiAdv=fcO.p.c/fcA.c
  const subAdv=R[0].eff/R[2].eff
  const totalAdv=apiAdv*subAdv
+ const apiPhrase=apiAdv>=1.02?`<b>${apiAdv.toFixed(2)}×</b> cheaper on API than Opus 5.6 ${fcO.p.e}`:apiAdv<=0.98?`<b>${(1/apiAdv).toFixed(2)}×</b> pricier on API than Opus 5.6 ${fcO.p.e}`:`<b>~1×</b> API parity with Opus 5.6 ${fcO.p.e}`
  const subPhrase=subAdv>=1?`<b>${subAdv.toFixed(2)}×</b> larger subscription allowance`:`<b>${subAdv.toFixed(2)}×</b> relative subscription allowance`
  const totalPhrase=totalAdv>=1?`<b>${totalAdv.toFixed(1)}× cheaper per task</b>`:`<b>${(1/totalAdv).toFixed(1)}× more per task</b>`
- $('#equation').innerHTML=`<b>Compounding effect (FrontierCode 2.0, matching Astra ${eff}’s score):</b> Astra ${eff} is <b>${apiAdv.toFixed(2)}×</b> cheaper on API than Opus ${fcO.p.e} × ${subPhrase} = ${totalPhrase} (${fmtCost(fcA.c/R[0].eff)} vs. ${fmtCost(fcO.p.c/R[2].eff)}).`
+ $('#equation').innerHTML=`<b>Compounding effect (FrontierCode 2.0, matching Astra ${eff}’s score):</b> Astra ${eff} is ${apiPhrase} × ${subPhrase} = ${totalPhrase} (${fmtCost(fcA.c/R[0].eff)} vs. ${fmtCost(fcO.p.c/R[2].eff)}).`
 
  drawCurve(R)
 }
@@ -1089,7 +1108,7 @@ function drawCurve(R){
  pts.forEach(p=>{p.x=X(p.v);p.h=Y(p.y)})
  colors.forEach((c,i)=>{
   const list=pts.filter(p=>p.i===i)
-  if(list.length>1) s+=`<polyline fill="none" stroke="${c}" stroke-opacity=".75" stroke-width="1.8" points="${list.map(p=>p.x+','+p.h).join(' ')}"/>`
+  if(list.length>1) s+=`<polyline fill="none" stroke="${c}" stroke-opacity="${i===3?'.6':'.75'}" stroke-width="1.8"${i===3?' stroke-dasharray="4 3"':''} points="${list.map(p=>p.x+','+p.h).join(' ')}"/>`
  })
 
  const boxes=pts.map(p=>[p.x-8,p.h-8,p.x+8,p.h+8])
@@ -1118,7 +1137,7 @@ function drawCurve(R){
   const p=pts[k]
   const tasks=plans[provider(p.i)][tierIdx][1]/p.v
   $('#curveReadout').innerHTML=`
-   <span><i class="dot" style="background:${colors[p.i]}"></i><b>${names[p.i]} · ${p.e}</b></span>
+   <span>${symIcon(p.i)}<b>${names[p.i]} · ${p.e}</b></span>
    <span>Score: <b>${fmtScore(b,p.y)}</b></span>
    <span>${api?'API':'Plan'} cost: <b>${fmtCost(p.v)} / ${b.per}</b>${api?'':` (${fmtInt(tasks)} ${b.per}s/mo)`}</span>
    <span class="muted">Raw API: ${fmtCost(p.c)}</span>
@@ -1161,7 +1180,7 @@ $('#use').oninput=e=>{usagePct=+e.target.value;render()}
 $('#toggleMore').onclick=e=>{
  showExtra=!showExtra
  e.target.setAttribute('aria-expanded',showExtra)
- e.target.textContent=showExtra?'Hide AA Intelligence Index':'Show AA Intelligence Index (general-purpose)'
+ e.target.textContent=showExtra?'Hide AA Intelligence Index v5.1':'Show AA Intelligence Index v5.1 (general-purpose)'
  render()
 }
 

@@ -34,6 +34,7 @@
  --c1:#7c4dff;
  --c2:#c84b1f;
  --c3:#1d5fd6;
+ --c4:#a84a68;
  --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2318181b' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
  --sans:"IBM Plex Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
@@ -61,6 +62,7 @@
   --c1:#a78bfa;
   --c2:#fb923c;
   --c3:#60a5fa;
+  --c4:#e87ea1;
   --chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f4f4f6' stroke-width='1.35' stroke-linecap='square'/%3E%3C/svg%3E");
  }
 }
@@ -292,6 +294,9 @@ svg .tag{
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:1px;
  background:var(--border);
+}
+#readout .cmp-grid.is-odd .cmp-card:first-child{
+ grid-column:1/-1;
 }
 #readout .cmp-card{
  background:var(--surface);
@@ -671,7 +676,7 @@ footer{
 }
 </style>
 <main>
-<header><div><div class="eyebrow">CODING AGENTS &nbsp;/&nbsp; 13 DEC 2026</div><h1>Benchmark score vs. cost per task</h1></div>
+<header><div><div class="eyebrow">CODING AGENTS &nbsp;/&nbsp; 22 DEC 2026</div><h1>Benchmark score vs. cost per task</h1></div>
 <nav><button id="adjust" aria-pressed="true">Subscription</button><button id="raw" aria-pressed="false">API prices</button></nav></header>
 <div class="filters"><label>Benchmark<select id="bench">
 <option value="fc">1. FrontierCode-AA 2.0</option>
@@ -680,19 +685,19 @@ footer{
 <option value="tb">4. Terminal-Bench 4.1 · AA</option>
 <option value="bug">5. Bug Hunt Bench</option>
 <option value="agent">6. AA Coding Agent Index v2.1</option>
-<option value="aa">7. AA Intelligence Index</option></select></label>
+<option value="aa">7. AA Intelligence Index v5.1</option></select></label>
 </div><section><article><div class="muted" id="note"></div><div class="key" id="legend"></div><div id="plot"></div><div id="readout" aria-live="polite"></div></article>
 <aside><div class="aside-title">Subscription configuration</div><div id="usage"><div class="row"><h2><label for="use">Capacity used per month</label></h2><output id="pct"></output></div><input type="range" min="1" max="100" value="75" id="use"><div class="row muted"><span>1%</span><span>100%</span></div><label class="switch"><input type="checkbox" id="split">Set usage per subscription</label></div><div id="usageNote" class="muted">10× means $10 of API usage per $1 paid. “Full” assumes 100% usage.</div></aside></section>
-<section class="guide"><div class="row"><h2>Astra 6.3 vs. Opus 5.5 · Ranked by relevance</h2><span class="muted" id="basis"></span></div>
+<section class="guide"><div class="row"><h2>Astra 6.3 vs. Opus 5.6 · Ranked by relevance</h2><span class="muted" id="basis"></span></div>
 <p>Benchmarks ranked from most to least representative of real coding work. Each row uses its own task costs.</p>
-<table id="compare"><thead><tr><th>Benchmark</th><th scope="col">Astra 6.3<br>Max effort</th><th scope="col">Opus 5.5<br>Max effort</th><th>Why it ranks here</th><th>What to watch for</th></tr></thead><tbody>
-<tr id="fcRow"><th scope="row"><span class="rank">1</span> <a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0">FrontierCode-AA 2.0</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">132 real-repo coding tasks graded against maintainer rubrics for design, edge cases, and tests.</td><td data-label="What to watch for">A model grades the patch. A blocking failure scores zero, other checks give partial credit. 48% doesn’t mean 48% of PRs would merge.</td></tr>
-<tr id="cursorRow"><th scope="row"><span class="rank">2</span> <a href="https://cursor.com/cursorbench">CursorBench 4.1</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Underspecified, real-world multi-file editing requests—closer to day-to-day feature work than isolated prompts.</td><td data-label="What to watch for">Cursor chooses the context and tools. The plan cost assumes you could reproduce that token usage in Codex or Claude Code.</td></tr>
-<tr id="nativeRow"><th scope="row"><span class="rank">3</span> <a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5?tab=leaderboard">Terminal-Bench 4.1 · Native agents</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Compares Codex and Claude Code end-to-end as shipped: 330 trials per model across 66 shell tasks.</td><td data-label="What to watch for">The agent changes along with the model. The 95% intervals overlap (±2.1 and ±3.1 points).</td></tr>
-<tr id="tbRow"><th scope="row"><span class="rank">4</span> <a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1">Terminal-Bench 4.1 · AA</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Same 66 shell tasks with both models in mini-swe-agent—isolates model capability from agent harness differences.</td><td data-label="What to watch for">Three tries per task, averaged. Some tasks cover science and media. Count the two Terminal-Bench rows as one suite.</td></tr>
-<tr id="bugRow"><th scope="row"><span class="rank">5</span> <a href="https://github.com/phuryn/bug-hunt-bench">Bug Hunt Bench</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Repo-wide bug discovery and patching across two codebases; less representative of targeted debugging or feature work.</td><td data-label="What to watch for">105 planted bugs in two repos. Cost covers both. Opus ran in September and Astra in December, each in its own CLI.</td></tr>
-<tr id="agentRow"><th scope="row"><span class="rank">6</span> <a href="https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex/">AA Coding Agent Index v2.1</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Ranked lower because AA only reports Opus at max effort (no effort breakdown). Composite of repo Q&amp;A, code changes, and terminal tasks in native CLIs.</td><td data-label="What to watch for"><a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking/">Each suite gets a third</a>. FrontierCode and Terminal-Bench already appear above with different agent setups. Don’t count them twice.</td></tr>
-<tr id="aaRow"><th scope="row"><span class="rank">7</span> <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">AA Intelligence Index</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.5 · Max effort"></td><td data-label="Why it ranks here">Broad general-purpose index across nine evaluations; useful only as a sanity check outside coding.</td><td data-label="What to watch for">Two of the nine evaluations are already here. The average cost across all nine tells you little about a refactor.</td></tr></tbody></table>
+<table id="compare"><thead><tr><th>Benchmark</th><th scope="col">Astra 6.3<br>Max effort</th><th scope="col">Opus 5.6<br>Max effort</th><th>Why it ranks here</th><th>What to watch for</th></tr></thead><tbody>
+<tr id="fcRow"><th scope="row"><span class="rank">1</span> <a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0">FrontierCode-AA 2.0</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">132 real-repo coding tasks graded against maintainer rubrics for design, edge cases, and tests.</td><td data-label="What to watch for">A model grades the patch. A blocking failure scores zero, other checks give partial credit. Opus 5.6 scores highest at low effort (54.3%).</td></tr>
+<tr id="cursorRow"><th scope="row"><span class="rank">2</span> <a href="https://cursor.com/cursorbench">CursorBench 4.1</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Underspecified, real-world multi-file editing requests—closer to day-to-day feature work than isolated prompts.</td><td data-label="What to watch for">Cursor chooses the context and tools. The plan cost assumes you could reproduce that token usage in Codex or Claude Code.</td></tr>
+<tr id="nativeRow"><th scope="row"><span class="rank">3</span> <a href="https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/5/leaderboard">Terminal-Bench 4.1 · Native agents</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Compares Codex and Claude Code end-to-end as shipped: 330 trials per model across 66 shell tasks.</td><td data-label="What to watch for">The agent changes along with the model. Opus 5.6 is not yet on the official Harbor leaderboard (Opus 5.5 scored 65.8% ± 3.1).</td></tr>
+<tr id="tbRow"><th scope="row"><span class="rank">4</span> <a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1">Terminal-Bench 4.1 · AA</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Same 66 shell tasks with both models in mini-swe-agent—isolates model capability from agent harness differences.</td><td data-label="What to watch for">Three tries per task, averaged. Some tasks cover science and media. Count the two Terminal-Bench rows as one suite.</td></tr>
+<tr id="bugRow"><th scope="row"><span class="rank">5</span> <a href="https://github.com/phuryn/bug-hunt-bench">Bug Hunt Bench</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Repo-wide bug discovery and patching across two codebases; less representative of targeted debugging or feature work.</td><td data-label="What to watch for">105 planted bugs in two repos. Cost covers both. Astra 6.3 and Opus 5.6 both ran in December (Opus 5.5 in September), each in its own CLI.</td></tr>
+<tr id="agentRow"><th scope="row"><span class="rank">6</span> <a href="https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex/">AA Coding Agent Index v2.1</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Composite of repo Q&amp;A, code changes, and terminal tasks in native CLIs. AA now reports full effort curves for Astra, Sol, and Opus 5.6.</td><td data-label="What to watch for"><a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking/">Each suite gets a third</a>. FrontierCode and Terminal-Bench already appear above with different agent setups. Don’t count them twice.</td></tr>
+<tr id="aaRow"><th scope="row"><span class="rank">7</span> <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">AA Intelligence Index v5.1</a></th><td data-label="Astra 6.3 · Max effort"></td><td data-label="Opus 5.6 · Max effort"></td><td data-label="Why it ranks here">Broad general-purpose index across nine evaluations (v5.1); useful only as a sanity check outside coding.</td><td data-label="What to watch for">Two of the nine evaluations are already here. The average cost across all nine tells you little about a refactor.</td></tr></tbody></table>
 <div class="reviews"><h3>What the reviews found</h3>
 <p><b>FrontierCode.</b> <a href="https://epoch.ai/data/benchmark-reviews-documentation/included-benchmarks">Epoch couldn’t assess 2.0</a> from the available evidence. <a href="https://github.com/kimjune01/frontiercode-audit">An earlier audit</a> looked at one contributor’s rejected PRs. In 52 of 59 cases, two model-based reviewers attributed the decision to factors outside the rubric. That’s a reason to use the score for patch quality alone.</p>
 <p><b>CursorBench.</b> A <a href="https://modelreportcard.com/cursorbench-4-0-explained">4.0 review</a> flagged private tasks and limited grading detail. <a href="https://www.reddit.com/r/cursor/comments/1vmvg0x/grok_46_made_me_wonder_how_much_of_cursorbench_is/">Developers discussing 3.2</a> raised a practical question worth asking about 4.1 too. Would the agent find the same files if Cursor weren’t choosing the context?</p>
@@ -702,45 +707,48 @@ footer{
 <details><summary>Weekly allowances &amp; subsidy math</summary>
 <p>Estimated API dollars per full week, before Astra’s boost. Edit any estimate to match your account. Changing a plan restores its defaults.</p>
 <div id="inputs"></div>
-<p>For Opus low, Opus medium and Neon low, we recover task costs by dividing the weighted contribution by 0.15 for FrontierCode and 0.10 for Terminal-Bench AA. The same calculation reproduced the directly reported costs for the six other Opus and Neon settings.</p>
+<p>For Opus 5.5 low, Opus 5.5 medium and Neon low, we recover task costs by dividing the weighted contribution by 0.15 for FrontierCode and 0.10 for Terminal-Bench AA. Opus 5.6 task costs are directly reported by Artificial Analysis across all five effort levels.</p>
 <p><b>Effective cost per task</b> = API cost × monthly fee ÷ (weekly API value × 52/12 × fraction used × boost). Each multiplier shows API dollars received per dollar paid. Below 1×, the subscription costs more. At zero usage, cost per task is undefined.</p>
-<p>Each curve assumes you spend the used portion of the plan on that model alone. Astra and Sol share one pool. Their allowances don’t stack. Estimates assume standard speed, US individual monthly pricing, no overages and no value assigned to other benefits. Short-window limits and workload mix can reduce usable capacity.</p>
-<p><b>Codex.</b> <a href="https://wokey.ai/codex-usage-limits">Wokey</a> measured $53/week on Plus (Nov 30–Dec 7) and $1,095 on Pro 200 (Nov 16–23). Pro 100 and 500 use <a href="https://www.subvalue.app/plans/chatgpt-pro-100/">10×</a> and <a href="https://www.subvalue.app/plans/chatgpt-pro-500/">50×</a> Plus. Mixed usage is a proxy for both Sol and pre-boost Astra. <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">OpenAI</a> reports roughly triple the included usage for 6.3 vs. 6.2 Astra, with <a href="https://learn.chatgpt.com/docs/pricing">identical standard API rates</a>. No expiry listed. Turning it off models parity.</p>
-<p><b>Claude Code.</b> <a href="https://wokey.ai/claude-usage-limits">Wokey’s Nov 30–Dec 7 measurements</a> give $170, $785 and $1,590/week for Pro, Max and Ultra. These reflect mixed traffic as a proxy for Opus 5.5. The sample sizes were 138, 10 and 115 accounts.</p>
+<p>Each curve assumes you spend the used portion of the plan on that model alone. Astra and Sol share one Codex pool; Opus 5.6 and Opus 5.5 share one Claude Code pool. Their allowances don’t stack. Estimates assume standard speed, US individual monthly pricing, no overages and no value assigned to other benefits. Short-window limits and workload mix can reduce usable capacity.</p>
+<p><b>Codex.</b> <a href="https://wokey.ai/codex-usage-limits">Wokey</a> measured $53/week on Plus (Nov 30–Dec 7) and $1,095 on Pro 200 (Nov 16–23). Pro 100 and 500 use <a href="https://www.subvalue.app/plans/chatgpt-pro-100/">10×</a> and <a href="https://www.subvalue.app/plans/chatgpt-pro-500/">50×</a> Plus. Pre-boost mixed usage is a proxy for both Sol and base Astra; Wokey’s Dec 14–21 post-launch measurements ($82 Plus, $988 Pro 100, $1,180 Pro 200) already blend 3× Astra traffic and are still being rechecked. <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex">OpenAI</a> reports roughly triple the included usage for 6.3 vs. 6.2 Astra, with <a href="https://learn.chatgpt.com/docs/pricing">identical standard API rates</a>. No expiry listed. Turning it off models parity.</p>
+<p><b>Claude Code.</b> <a href="https://wokey.ai/claude-usage-limits">Wokey’s Dec 14–21 measurements</a> give $213/week for Pro (32 accounts) and $2,045/week for Ultra (13 accounts), while Max remains $785/week (Nov 30–Dec 7, 10 accounts). Opus 5.6 keeps the same $4/$20 API rates as Opus 5.5. Anthropic’s temporary 2× holiday promo (Dec 21–Jan 3) is excluded from defaults.</p>
 <p><b>Antigravity.</b> A <a href="https://discuss.ai.google.dev/t/paid-google-ai-pro-student-discount-antigravity-gemini-quota-about-3-6x-smaller-since-26-nov-2026s-reset/206181">Neon High default-agent test</a> implies $120/week on Pro, versus <a href="https://www.subvalue.app/plans/google-ai-pro/">$105 in November</a>. Custom agents may get much less. Subvalue measured <a href="https://www.subvalue.app/plans/google-ai-ultra-5x/">$600 on Ultra 5×</a> and extrapolated <a href="https://www.subvalue.app/plans/google-ai-ultra-20x/">$2,400 on Ultra 20×</a>.</p></details>
 <details><summary id="count"></summary><table><thead><tr><th>Model · effort</th><th id="metric">Score</th><th>API</th><th>Plan</th><th>API ÷ plan</th></tr></thead><tbody></tbody></table></details>
-<footer>Original comparison from <a href="https://artificialanalysis.ai/models/comparisons?compare=gpt-6-3-astra%2Cclaude-opus-5-5%2Cgemini-4-neon&models=gemini-4-neon-low%2Cgpt-6-3-astra-low%2Cgpt-6-3-astra%2Cgpt-6-3-astra-xhigh%2Cgemini-4-neon-medium%2Cclaude-opus-5-5-low%2Cgpt-6-3-astra-high%2Cgemini-4-neon%2Cgpt-6-2-sol-medium%2Cgpt-6-3-astra-medium%2Cgemini-4-neon-high%2Cgpt-6-2-sol-high%2Cclaude-opus-5-5-xhigh%2Cclaude-opus-5-5-medium%2Cclaude-opus-5-5-high%2Cclaude-opus-5-5">Artificial Analysis</a> · Subscription costs are estimates. Select a point for exact values.</footer>
+<footer>Original comparison from <a href="https://artificialanalysis.ai/models/comparisons?compare=gpt-6-3-astra%2Cclaude-opus-5-6%2Cclaude-opus-5-5%2Cgemini-4-neon&models=gemini-4-neon-low%2Cgpt-6-3-astra-low%2Cgpt-6-3-astra%2Cgpt-6-3-astra-xhigh%2Cgemini-4-neon-medium%2Cclaude-opus-5-6-low%2Cclaude-opus-5-6-medium%2Cclaude-opus-5-6-high%2Cclaude-opus-5-6-xhigh%2Cclaude-opus-5-6%2Cclaude-opus-5-5-low%2Cgpt-6-3-astra-high%2Cgemini-4-neon%2Cgpt-6-2-sol-medium%2Cgpt-6-3-astra-medium%2Cgemini-4-neon-high%2Cgpt-6-2-sol-high%2Cclaude-opus-5-5-xhigh%2Cclaude-opus-5-5-medium%2Cclaude-opus-5-5-high%2Cclaude-opus-5-5">Artificial Analysis</a> · Subscription costs are estimates. Select a point for exact values.</footer>
 </main>
 <script>
-const $=s=>document.querySelector(s),names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.5','Gemini 4 Neon'],colors=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'],symbols=['●','▲','■','◆']
+const $=s=>document.querySelector(s),names=['GPT-6.3 Astra','GPT-6.2 Sol','Claude Opus 5.6','Claude Opus 5.5','Gemini 4 Neon'],colors=['var(--c0)','var(--c1)','var(--c2)','var(--c4)','var(--c3)']
 const plans=[
 [['Plus',20,53],['Pro 100',100,530],['Pro 200',200,1095],['Pro 500',500,2650]],
-[['Pro',20,170],['Max',100,785],['Ultra',200,1590]],
+[['Pro',20,213],['Max',100,785],['Ultra',200,2045]],
 [['Pro',19.99,120],['Ultra 5×',99.99,600],['Ultra 20×',199.99,2400]]]
+// AA Intelligence Index v5.1 (Dec 22 2026)
 const base=[
-[['low',43.2449,.385399],['medium',57.2415,1.013575],['high',61.052,1.950968],['xhigh',62.1655,2.737132],['max',64.0301,6.130936]],
-[['medium',52.4252,.406056],['high',54.8394,.563645]],
-[['low',34.7528,.975529],['medium',48.2586,2.451089],['high',51.7855,3.464662],['xhigh',57.5154,6.047194],['max',59.125,10.03641]],
-[['low',44.0832,.881896],['medium',54.9128,1.904556],['high',59.821,3.74275],['xhigh',61.5498,6.444838]]
+[['low',38.6283,.407715],['medium',53.6788,1.204637],['high',57.64,2.391623],['xhigh',58.9294,3.366667],['max',61.4583,8.064725]],
+[['medium',47.8942,.473636],['high',51.0595,.648327]],
+[['low',58.7071,1.443154],['medium',58.9124,1.622437],['high',61.2018,2.198453],['xhigh',61.9853,3.477061],['max',64.8221,11.557825]],
+[['low',31.7665,1.164315],['medium',44.7076,2.911699],['high',47.642,4.166622],['xhigh',53.5729,7.398022],['max',55.1326,12.222115]],
+[['low',38.7965,1.016435],['medium',50.5079,2.179296],['high',56.8318,4.388681],['xhigh',59.1047,7.520994]]
 ].flatMap((list,i)=>list.map(([e,y,c])=>({i,e,y,c,name:names[i]+' · '+e})))
 
-const fc=[[23.250429, 0.41399], [44.775556, 1.186037], [44.953005, 2.556713], [44.646086, 3.751287], [48.361995, 7.781278], [41.398485, 0.45774], [40.224899, 0.657918], [15.837828, 0.627124], [33.079318, 1.709389], [35.927854, 2.488476], [44.226111, 6.493906], [46.898914, 13.455158], [26.949015, 1.164611], [36.926843, 2.423896], [43.277273, 4.912054], [44.41053, 8.648134]]
+const fc=[[23.250429,0.41399],[44.775556,1.186037],[44.953005,2.556713],[44.646086,3.751287],[48.361995,7.781278],[41.398485,0.45774],[40.224899,0.657918],[54.347121,1.271837],[52.925606,1.386382],[53.223763,1.836562],[53.238333,3.273457],[50.874217,13.647614],[15.837828,0.627124],[33.079318,1.709389],[35.927854,2.488476],[44.226111,6.493906],[46.898914,13.455158],[26.949015,1.164611],[36.926843,2.423896],[43.277273,4.912054],[44.41053,8.648134]]
 const sets={
- fc, tb:[[48.484848, 0.550607], [60.606061, 1.256602], [64.141414, 2.389858], [66.666667, 3.096443], [66.161616, 5.302635], [53.535354, 0.677489], [58.080808, 0.770567], [31.313131, 2.07765], [53.030303, 4.042979], [56.060606, 5.118905], [59.59596, 8.778356], [59.090909, 13.109276], [32.828283, 1.581312], [55.050505, 2.924153], [63.636364, 4.91971], [65.151515, 6.696523]],
- cursor:[[44.5,.71],[56.5,1.86],[62.1,4.27],[64.4,6.49],[67.7,11.36],[50.5,.79],[53,1.06],[42.7,1.43],[50,2.85],[54.5,3.87],[56.7,6.54],[58.1,11.88],[45.5,1.26],[57.7,3.07],[63.7,6.54],[65.4,10.67]],
- bug:[[50.3,8.23],[52,11.10],[59.7,19.32],[63.3,23.27],[64.7,27.16],[45.7,3.22],[49.7,4.14],[22.3,8.34],[30.3,15.68],[31.7,22.25],[36,34.98],[41.7,58.53],[29.7,5.03],[44,11.26],[57.6,31.71],[60.4,34.13]]
+ fc,
+ tb:[[48.484848,0.550607],[60.606061,1.256602],[64.141414,2.389858],[66.666667,3.096443],[66.161616,5.302635],[53.535354,0.677489],[58.080808,0.770567],[64.646465,1.459855],[66.161616,1.549511],[67.676768,2.065933],[68.686869,3.322633],[73.232323,10.310316],[31.313131,2.07765],[53.030303,4.042979],[56.060606,5.118905],[59.59596,8.778356],[59.090909,13.109276],[32.828283,1.581312],[55.050505,2.924153],[63.636364,4.91971],[65.151515,6.696523]],
+ cursor:[[44.5,.71],[56.5,1.86],[62.1,4.27],[64.4,6.49],[67.7,11.36],[50.5,.79],[53,1.06],[58.9,2.27],[58.6,2.56],[61,3.25],[60.9,4.62],[63.9,15.62],[42.7,1.43],[50,2.85],[54.5,3.87],[56.7,6.54],[58.1,11.88],[45.5,1.26],[57.7,3.07],[63.7,6.54],[65.4,10.67]],
+ bug:[[50.3,8.23],[52,11.10],[59.7,19.32],[63.3,23.27],[64.7,27.16],[45.7,3.22],[49.7,4.14],[51.3,17.95],[51,18.29],[52.7,22.25],[58,34.95],[64.3,216.14],[22.3,8.34],[30.3,15.68],[31.7,22.25],[36,34.98],[41.7,58.53],[29.7,5.03],[44,11.26],[57.6,31.71],[60.4,34.13]]
 }
-const native=[[0,'max',68.18,1653.02],[1,'max',61.52,349.16],[2,'max',65.76,4718.65],[3,'xhigh',61.21,1922.24]]
-// AA Coding Agent Index v2.1, Dec 13 2026. Mean cost and time per attempt.
-const agents=[[0, "low", 34.363911, 0.5203117, 6.1, 26.4, 32.8, 43.9], [0, "medium", 49.957206, 1.0543284, 8.1, 40.0, 46.8, 63.1], [0, "high", 53.578635, 2.1484115, 10.5, 43.8, 49.7, 67.2], [0, "xhigh", 53.616106, 3.3477724, 14.4, 42.8, 52.4, 65.7], [0, "max", 55.287593, 6.1971905, 22.7, 44.6, 55.1, 66.2], [1, "low", 37.159996, 0.3252637, 7.2, 28.1, 42.5, 40.9], [1, "medium", 45.351651, 0.5717864, 8.4, 36.3, 50.3, 49.5], [1, "high", 47.455238, 0.763844, 10.6, 38.3, 50.5, 53.5], [1, "xhigh", 49.785411, 0.8980194, 12.6, 40.4, 51.3, 57.6], [1, "max", 48.617144, 1.2157296, 17.5, 41.5, 46.2, 58.1], [2, "max", 58.158632, 12.6131825, 65.3, 44.0, 65.9, 64.6], [3, "xhigh", 58.639559, 6.8603297, 30.5, 43.0, 67.7, 65.2]].map(([i,e,y,c,minutes,frontier,atlas,terminal])=>({i,e,y,c,minutes,frontier,atlas,terminal,name:names[i]+' · '+e}))
+const native=[[0,'max',68.18,1653.02],[1,'max',61.52,349.16],[3,'max',65.76,4718.65],[4,'xhigh',61.21,1922.24]]
+// AA Coding Agent Index v2.1, Dec 22 2026. Mean cost and time per attempt.
+const agents=[[0,'low',34.363911,0.5203117,6.1,26.4,32.8,43.9],[0,'medium',49.957206,1.0543284,8.1,40.0,46.8,63.1],[0,'high',53.578635,2.1484115,10.5,43.8,49.7,67.2],[0,'xhigh',53.616106,3.3477724,14.4,42.8,52.4,65.7],[0,'max',55.287593,6.1971905,22.7,44.6,55.1,66.2],[1,'low',37.159996,0.3252637,7.2,28.1,42.5,40.9],[1,'medium',45.351651,0.5717864,8.4,36.3,50.3,49.5],[1,'high',47.455238,0.763844,10.6,38.3,50.5,53.5],[1,'xhigh',49.785411,0.8980194,12.6,40.4,51.3,57.6],[1,'max',48.617144,1.2157296,17.5,41.5,46.2,58.1],[2,'low',57.474166,1.5609660,13.4,53.9,59.9,58.6],[2,'medium',57.614565,1.6390013,14.9,53.0,57.3,62.6],[2,'high',58.714459,2.0646600,18.2,53.7,57.8,64.6],[2,'xhigh',59.745882,3.1102067,24.3,54.5,58.1,66.7],[2,'max',59.797277,10.9235742,65.2,53.2,57.5,68.7],[3,'medium',46.839119,1.8813460,17.4,26.0,60.5,54.0],[3,'max',58.158632,12.6131825,65.3,44.0,65.9,64.6],[4,'high',55.247456,4.0969555,23.3,41.4,59.7,64.6],[4,'xhigh',58.807909,6.8648876,30.5,43.0,67.7,65.7]].map(([i,e,y,c,minutes,frontier,atlas,terminal])=>({i,e,y,c,minutes,frontier,atlas,terminal,name:names[i]+' · '+e}))
 const config={
- agent:['Coding Agent Index',31,61,5,'Codex · Claude Code · Antigravity CLI — AA reports Opus at max and Neon at xhigh only.'],
- fc:['FrontierCode score (%)',13,51,5,'Mean rubric score and cost per coding attempt'],
- aa:['Intelligence Index',32,66,5,'Weighted score and cost across nine evaluations'],
+ agent:['Coding Agent Index',31,62,5,'Codex · Claude Code · Antigravity CLI — full effort curves for Astra, Sol & Opus 5.6 (2 efforts each for Opus 5.5 & Neon).'],
+ fc:['FrontierCode score (%)',13,57,5,'Mean rubric score and cost per coding attempt'],
+ aa:['Intelligence Index v5.1',29,67,5,'Weighted score and cost across nine evaluations (v5.1)'],
  cursor:['CursorBench score (%)',40,70,5,'Multi-file changes in Cursor · plan pricing is hypothetical'],
  bug:['Bugs fixed out of 105',20,70,5,'Mean fixes out of 105 · cost per full two-repo sweep'],
- tb:['Tasks passed (%)',28,70,5,'Artificial Analysis · 66 terminal tasks'],
- native:['Tasks passed (%)',60,70,2,'Official leaderboard · 330 trials per model · different agent software']
+ tb:['Tasks passed (%)',28,76,5,'Artificial Analysis · 66 terminal tasks'],
+ native:['Tasks passed (%)',60,70,2,'Official leaderboard · 330 trials per model · Opus 5.6 not yet published on Harbor']
 }
 let points=[],mode='fc'
 const fmt=y=>mode==='bug'?y.toFixed(1)+' / 105':y.toFixed(2)+(['agent','aa'].includes(mode)?'':'%')
@@ -763,20 +771,29 @@ function compare(ratios){
   const cells=$('#'+key+'Row').querySelectorAll('td')
   const unit=key==='bug'?' / 105':['aa','agent'].includes(key)?' pts':'%'
   const per=key==='bug'?'sweep':key==='native'?'trial':'task'
-  const entries=[[0,0,4],[1,2,11]].map(([col,i,j])=>{
-   const agent=agents.find(p=>p.i===i&&p.e==='max')
-   const [score,cost]=key==='agent'?[agent.y,agent.c]:key==='native'?[native[i][2],native[i][3]/330]:key==='aa'?[base[j].y,base[j].c]:sets[key][j]
+  const entries=[[0,0],[1,2]].map(([col,i])=>{
+   if(key==='agent'){
+    const agent=agents.find(p=>p.i===i&&p.e==='max')
+    return agent?{col,score:agent.y,value:agent.c/(api?1:ratios[i])}:{col,score:null,value:null}
+   }
+   if(key==='native'){
+    const row=native.find(r=>r[0]===i)
+    return row?{col,score:row[2],value:(row[3]/330)/(api?1:ratios[i])}:{col,score:null,value:null}
+   }
+   const j=base.findIndex(p=>p.i===i&&p.e==='max')
+   const [score,cost]=key==='aa'?[base[j].y,base[j].c]:sets[key][j]
    return {col,score,value:cost/(api?1:ratios[i])}
   })
-  const best=Math.max(entries[0].score,entries[1].score)
+  const both=entries[0].score!==null&&entries[1].score!==null
+  const best=both?Math.max(entries[0].score,entries[1].score):null
   for(const {col,score,value} of entries){
-   cells[col].classList.toggle('win',score===best&&entries[0].score!==entries[1].score)
-   cells[col].innerHTML='<b>'+score.toFixed(1)+unit+'</b><small>$'+value.toFixed(value<0.1?3:2)+' / '+per+'</small>'
+   cells[col].classList.toggle('win',both&&score===best&&entries[0].score!==entries[1].score)
+   cells[col].innerHTML=score===null?'<b>—</b><small>Not yet on Harbor</small>':'<b>'+score.toFixed(1)+unit+'</b><small>$'+value.toFixed(value<0.1?3:2)+' / '+per+'</small>'
   }
  }
 }
 const money=x=>'$'+Number(x.toPrecision(3)),mult=x=>Number(x.toPrecision(3))+'×'
-const shapes=['<circle r="4.6"/>','<path d="M0 -6.2L6.2 4.6H-6.2Z"/>','<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>','<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>']
+const shapes=['<circle r="4.6"/>','<path d="M0 -6.2L6.2 4.6H-6.2Z"/>','<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>','<rect x="-3.8" y="-3.8" width="7.6" height="7.6" fill="var(--surface)" stroke="var(--c4)" stroke-width="2.1"/>','<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>']
 const symIcon=i=>'<svg class="sym" viewBox="-7 -7 14 14" aria-hidden="true" fill="'+colors[i]+'">'+shapes[i]+'</svg>'
 let api=false,pinned=null,hovered=1
 const active=()=>hovered??pinned
@@ -787,7 +804,7 @@ names.forEach((name,i)=>{
 plans.forEach((list,j)=>{
  $('#usageNote').insertAdjacentHTML('beforebegin','<div class="plan"><h2><label for="p'+j+'">'+['ChatGPT · Codex','Claude Code','Google AI · Antigravity'][j]+'</label></h2><select id="p'+j+'">'+list.map(([name,price],k)=>'<option value="'+k+'"'+(Math.round(price)===100?' selected':'')+'>'+name+' · $'+price+'/mo</option>').join('')+'</select><div hidden id="local'+j+'"><label class="row" for="u'+j+'">Capacity used per month <output id="o'+j+'"></output></label><input type="range" min="1" max="100" value="75" id="u'+j+'"></div><div id="m'+j+'"></div>'+(j===0?'<label class="switch"><input type="checkbox" id="boost" checked><span>Astra <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex#:~:text=On%20Plus%20and%20Pro%2C%20you%20get%20about%203%C3%97" target="_blank" rel="noopener">3× included usage</a></span></label>':'')+'</div>')
 })
-const tier=j=>plans[j][$('#p'+j).value],provider=i=>Math.max(0,i-1)
+const tier=j=>plans[j][$('#p'+j).value],provider=i=>[0,0,1,1,2][i]
 function reset(j){names.forEach((_,i)=>{if(provider(i)===j)$('#w'+i).value=tier(j)[2]})}
 function render(){
  const split=$('#split').checked
@@ -804,7 +821,7 @@ function render(){
  const ratios=names.map((n,i)=>{
  let j=provider(i),[,fee,w]=tier(j),input=$('#w'+i),week=input.validity.valid&&+input.value>0?+input.value:w
  let used=+(split?$("#u"+j):$("#use")).value/100;let r=week*52/12*(i===0&&$('#boost').checked?3:1)/fee
- $('#m'+j).innerHTML+='<div class="row metric"><b style="color:'+colors[i]+'">'+symIcon(i)+['Astra','Sol','Opus','Neon'][i]+'</b><span>'+mult(r*used)+' <small>/ '+mult(r)+' full</small></span></div>'
+ $('#m'+j).innerHTML+='<div class="row metric"><b style="color:'+colors[i]+'">'+symIcon(i)+['Astra','Sol','Opus 5.6','Opus 5.5','Neon'][i]+'</b><span>'+mult(r*used)+' <small>/ '+mult(r)+' full</small></span></div>'
  return r*used
  })
  compare(ratios)
@@ -823,7 +840,7 @@ function nearestGroups(k){
  })
  const selfList=(byModel.get(p.i)||[]).sort((a,b)=>Math.hypot(a.q.x-p.x,a.q.h-p.h)-Math.hypot(b.q.x-p.x,b.q.h-p.h))
  const selfItems=[{idx:k,q:p,isPrimary:true},...selfList.slice(0,1)]
- const others=[0,1,2,3].filter(i=>i!==p.i&&byModel.has(i)).map(i=>{
+ const others=names.map((_,i)=>i).filter(i=>i!==p.i&&byModel.has(i)).map(i=>{
   const list=byModel.get(i)
   const costPick=[...list].sort((a,b)=>Math.abs(Math.log(a.q.v/p.v))-Math.abs(Math.log(b.q.v/p.v)))[0]
   const above=list.filter(x=>x.q.y>=p.y-eps).sort((a,b)=>a.q.y-b.q.y||a.q.v-b.q.v)
@@ -908,7 +925,7 @@ function show(k){
   }).join('')
   return '<div class="cmp-card'+(mode==='agent'?' has-time':'')+'"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
  }).join('')
- let html='<div class="cmp-grid">'+cards+'</div>'
+ let html='<div class="cmp-grid'+(groups.length%2===1?' is-odd':'')+'">'+cards+'</div>'
  if(mode==='agent') html+='<div class="subline">Selected breakdown · FrontierCode '+p.frontier+'% · SWE-Atlas Q&amp;A '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</div>'
  $('#readout').innerHTML=html
 }
@@ -933,7 +950,7 @@ function draw(){
  }
  s+='</g><path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="var(--border-dark)" stroke-width="1"/>'+labels+'<text class="axis-title" text-anchor="middle" x="'+W/2+'" y="'+(H-6)+'">'+(api?'API':'Effective')+' cost per '+(mode==='bug'?'sweep':'task')+' · USD, log scale</text>'
  points.forEach(p=>{p.x=X(p.v);p.h=Y(p.y)})
- colors.forEach((c,i)=>s+='<polyline fill="none" stroke="'+c+'" stroke-opacity=".72" stroke-width="1.75" points="'+points.filter(p=>p.i===i).map(p=>p.x+','+p.h).join(' ')+'"/>')
+ colors.forEach((c,i)=>s+='<polyline fill="none" stroke="'+c+'" stroke-opacity="'+(i===3?'.6':'.75')+'" stroke-width="1.75"'+(i===3?' stroke-dasharray="4 3"':'')+' points="'+points.filter(p=>p.i===i).map(p=>p.x+','+p.h).join(' ')+'"/>')
  s+='<g id="links" pointer-events="none"></g>'
  let boxes=points.map(({x,h})=>[x-8,h-8,x+8,h+8])
  points.forEach(({x,h,e,i},k)=>{
