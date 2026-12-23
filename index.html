@@ -28,6 +28,10 @@
  --win-ink:#165b33;
  --good:#166534;
  --bad:#b91c1c;
+ --good-tint:#16a34a;
+ --good-fg:#14532d;
+ --bad-tint:#dc2626;
+ --bad-fg:#991b1b;
  --btn-active-bg:#18181b;
  --btn-active-ink:#ffffff;
  --c0:#007761;
@@ -56,6 +60,10 @@
   --win-ink:#6ee7b7;
   --good:#4ade80;
   --bad:#f87171;
+  --good-tint:#22c55e;
+  --good-fg:#86efac;
+  --bad-tint:#ef4444;
+  --bad-fg:#fca5a5;
   --btn-active-bg:#f4f4f6;
   --btn-active-ink:#0a0a0c;
   --c0:#2dd4bf;
@@ -198,14 +206,17 @@ nav button[aria-pressed=true],.seg button[aria-pressed=true]{
  min-width:0;
  max-width:100%;
 }
-.filters .seg{
+.filters .seg,.filters nav{
  text-transform:none;
  letter-spacing:normal;
  padding:3px;
 }
-.filters .seg button{
+.filters .seg button,.filters nav button{
  padding:6.5px 13px;
  font-size:13.5px;
+}
+.filters nav{
+ margin-left:auto;
 }
 .filters select{
  font:600 14px/1.3 var(--sans);
@@ -266,6 +277,38 @@ aside{
  flex-shrink:0;
 }
 #plot{position:relative;height:clamp(420px,52vh,620px);margin-top:10px}
+#plot .popover{
+ position:absolute;
+ z-index:4;
+ pointer-events:none;
+ background:var(--surface);
+ border:1px solid var(--border-dark);
+ border-radius:2px;
+ padding:7px 10px;
+ box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 12%,transparent);
+ font-size:12px;
+ line-height:1.35;
+ white-space:nowrap;
+}
+#plot .popover .pop-head{
+ display:flex;
+ align-items:center;
+ font-weight:600;
+ color:var(--ink);
+ margin-bottom:2px;
+}
+#plot .popover .pop-meta{
+ color:var(--ink-2);
+ display:flex;
+ gap:10px;
+}
+#plot .popover .pop-sub{
+ margin-top:3px;
+ padding-top:3px;
+ border-top:1px solid var(--border-subtle);
+ font-size:11px;
+ color:var(--muted);
+}
 svg{display:block;overflow:visible;font-variant-numeric:tabular-nums}
 svg text{font:11.5px var(--sans);fill:var(--muted)}
 svg .axis-title{font:500 11.5px var(--sans);fill:var(--ink-2)}
@@ -284,114 +327,143 @@ svg .tag{
 #plot svg g[role=button]:focus-visible .ring{
  opacity:1;
 }
-#plot svg g[role=button].is-compared .ring{
- opacity:.45;
- stroke-dasharray:2 2;
-}
 @media (hover:hover) and (pointer:fine){
  #plot svg g[role=button]:hover .ring{opacity:.55}
  #plot svg g[role=button].is-selected:hover .ring{opacity:1}
 }
 
-/* Readout comparison grid (2×2 model cards) */
+/* Readout spreadsheet (columns = models × metrics, rows = efforts max → low) */
 #readout{
- margin-top:10px;
+ margin-top:12px;
  border:1px solid var(--border-dark);
  border-radius:2px;
- overflow:hidden;
+ overflow-x:auto;
  background:var(--surface);
-}
-#readout .cmp-grid{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:1px;
- background:var(--border);
-}
-#readout .cmp-grid.is-odd .cmp-card:first-child{
- grid-column:1/-1;
-}
-#readout .cmp-card{
- background:var(--surface);
- min-width:0;
 }
 #readout table{
  width:100%;
+ min-width:620px;
  table-layout:fixed;
  border-collapse:collapse;
  font-size:12.5px;
+ line-height:1.3;
  text-align:right;
 }
-#readout th,#readout td{
- padding:5px 9px;
- border-bottom:1px solid var(--border-subtle);
- white-space:nowrap;
+#readout.has-time table{
+ min-width:820px;
 }
+#readout th,#readout td{
+ padding:6px 10px;
+ border-bottom:1px solid var(--border-subtle);
+ border-right:1px solid var(--border-subtle);
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+#readout .grp-end{
+ border-right-color:var(--border);
+}
+#readout th:last-child,#readout td:last-child{border-right:0}
 #readout thead th{
- font:600 10.5px/1.2 var(--sans);
+ padding:6px 10px;
+ font:600 12px/1.3 var(--sans);
+ letter-spacing:-.01em;
+ color:var(--ink);
+ text-align:left;
+ border-bottom:1px solid var(--border-subtle);
+ background:var(--bg);
+}
+#readout thead tr:first-child th:first-child{
+ width:66px;
+ font:600 11px/1.3 var(--sans);
  text-transform:uppercase;
  letter-spacing:.05em;
  color:var(--muted);
  border-bottom:1px solid var(--border);
+ border-right-color:var(--border);
+ vertical-align:bottom;
+}
+#readout thead tr.subhead th{
+ padding:6px 10px;
+ font:500 11.5px/1.3 var(--sans);
+ letter-spacing:0;
+ color:var(--muted);
+ text-align:right;
+ border-bottom:1px solid var(--border);
  background:var(--bg);
+}
+#readout tbody tr:last-child td,#readout tbody tr:last-child th{border-bottom:0}
+#readout tbody th{
+ font:500 12px/1.3 var(--sans);
+ color:var(--ink-2);
+ text-align:left;
+ background:var(--bg);
+ border-right-color:var(--border);
+}
+#readout td.is-na{
+ color:var(--muted);
+ opacity:.55;
+ font-size:12px;
  text-align:center;
 }
-#readout thead th:first-child{
- width:36%;
- text-align:left;
- text-transform:none;
- letter-spacing:-.01em;
- font-size:12px;
- color:var(--ink);
- overflow:hidden;
- text-overflow:ellipsis;
-}
-#readout .has-time thead th:first-child{width:30%}
-#readout tbody tr:last-child td{border-bottom:0}
-#readout tbody tr.is-primary{
- background:var(--primary-row);
-}
-#readout tbody tr.is-primary td{
- font-weight:650;
- color:var(--ink);
- border-bottom-color:var(--border);
-}
-#readout tbody tr.is-primary td:first-child{
- box-shadow:inset 3px 0 0 var(--ink);
-}
-#readout td:first-child{
- text-align:left;
+#readout td[data-idx]{
+ cursor:pointer;
  color:var(--ink-2);
 }
-#readout .delta{
- display:inline-block;
- min-width:44px;
- margin-left:5px;
- font-size:11px;
- font-weight:500;
- text-align:right;
- color:var(--muted);
+#readout td[data-idx].m-cost{color:var(--muted)}
+#readout td[data-idx].m-time{color:var(--muted)}
+#readout td.is-pareto{
+ background:var(--win-bg);
+ color:var(--win-ink);
+ font-weight:550;
 }
-#readout .delta.good{color:var(--good)}
-#readout .delta.bad{color:var(--bad)}
+#readout td.is-pareto.m-cost,
+#readout td.is-pareto.m-time{
+ color:var(--win-ink);
+}
+@media (hover:hover) and (pointer:fine){
+ #readout td[data-idx].is-hover{background:var(--surface-alt)}
+ #readout td.is-pareto.is-hover{background:color-mix(in srgb,var(--win-bg) 75%,var(--ink) 8%)}
+}
+#readout td.is-primary,
+#readout td.is-primary.is-hover{
+ background:var(--primary-row);
+ font-weight:550;
+ color:var(--ink);
+ box-shadow:inset 0 1px 0 var(--border-dark),inset 0 -1px 0 var(--border-dark);
+}
+#readout td.is-primary.is-pareto,
+#readout td.is-primary.is-pareto.is-hover{
+ background:color-mix(in srgb,var(--win-bg) 80%,var(--primary-row));
+ color:var(--win-ink);
+}
+#readout td.is-primary.grp-start{
+ box-shadow:inset 0 1px 0 var(--border-dark),inset 0 -1px 0 var(--border-dark),inset 1px 0 0 var(--border-dark);
+}
+#readout td.is-primary.grp-end{
+ box-shadow:inset 0 1px 0 var(--border-dark),inset 0 -1px 0 var(--border-dark),inset -1px 0 0 var(--border-dark);
+}
+#readout .pareto-swatch{
+ display:inline-block;
+ width:10px;
+ height:10px;
+ border-radius:1px;
+ background:var(--win-bg);
+ border:1px solid color-mix(in srgb,var(--win-ink) 40%,transparent);
+ vertical-align:-1px;
+ margin-right:6px;
+}
 #readout .subline{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px 16px;
+ flex-wrap:wrap;
  padding:6px 10px;
  border-top:1px solid var(--border);
  background:var(--bg);
  font-size:11.5px;
  color:var(--muted);
-}
-#readout .empty{
- display:grid;
- place-items:center;
- padding:10px 12px;
- font-size:12.5px;
- color:var(--muted);
-}
-@media (min-width:721px){
- #readout .empty{min-height:172px}
-}
-@media (max-width:720px){
- #readout .cmp-grid{grid-template-columns:1fr}
 }
 
 /* Range & checkbox controls */
@@ -690,8 +762,7 @@ section.is-api aside{display:none}
 [hidden]{display:none!important}
 </style>
 <main>
-<header><div><div class="eyebrow">CODING AGENTS &nbsp;/&nbsp; 22 DEC 2026</div><h1>Benchmark score vs. cost per task</h1></div>
-<nav><button id="adjust" aria-pressed="true">Subscription</button><button id="raw" aria-pressed="false">API prices</button></nav></header>
+<header><div><div class="eyebrow">CODING AGENTS &nbsp;/&nbsp; 22 DEC 2026</div><h1>Benchmark score vs. cost per task</h1></div></header>
 <div class="filters"><label>Benchmark<select id="bench">
 <option value="fc">1. FrontierCode-AA 2.0</option>
 <option value="cursor">2. CursorBench 4.1</option>
@@ -701,6 +772,7 @@ section.is-api aside{display:none}
 <option value="agent">6. AA Coding Agent Index v2.1</option>
 <option value="aa">7. AA Intelligence Index v5.1</option></select></label>
 <div class="filter-group"><span>Model class</span><div class="seg" role="group" aria-label="Model class"><button id="clsOpus" aria-pressed="true">Opus class</button><button id="clsSonnet" aria-pressed="false">Sonnet class</button></div></div>
+<nav aria-label="Pricing basis"><button id="adjust" aria-pressed="true">Subscription</button><button id="raw" aria-pressed="false">API prices</button></nav>
 </div><section id="mainPanel"><article><div class="muted" id="note"></div><div class="key" id="legend"></div><div id="plot"></div><div id="readout" aria-live="polite"></div></article>
 <aside><div class="aside-title">Subscription configuration</div><div id="usage"><div class="row"><h2><label for="use">Capacity used per month</label></h2><output id="pct"></output></div><input type="range" min="1" max="100" value="75" id="use"><div class="row muted"><span>1%</span><span>100%</span></div><label class="switch"><input type="checkbox" id="split">Set usage per subscription</label></div><div id="usageNote" class="muted">10× means $10 of API usage per $1 paid. “Full” assumes 100% usage.</div></aside></section>
 <section class="guide"><div class="row"><h2 id="compareTitle">Astra 6.3 vs. Opus 5.6 · Ranked by relevance</h2><span class="muted" id="basis"></span></div>
@@ -739,11 +811,11 @@ const plans=[
  [['Pro',19.99,120],['Ultra 5×',99.99,600],['Ultra 20×',199.99,2400]]
 ]
 const MODEL_DEFS={
- astra:{id:'astra',name:'GPT-6.3 Astra',short:'Astra',cmp:'Astra 6.3',provider:0,color:'var(--c0)',shape:'<circle r="4.6"/>',dashed:false},
+ astra:{id:'astra',name:'GPT-6.3 Astra',short:'GPT-6.3 Astra',cmp:'Astra 6.3',provider:0,color:'var(--c0)',shape:'<circle r="4.6"/>',dashed:false},
  opus56:{id:'opus56',name:'Claude Opus 5.6',short:'Opus 5.6',cmp:'Opus 5.6',provider:1,color:'var(--c2)',shape:'<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>',dashed:false},
  opus55:{id:'opus55',name:'Claude Opus 5.5',short:'Opus 5.5',cmp:'Opus 5.5',provider:1,color:'var(--c2)',shape:'<rect x="-3.8" y="-3.8" width="7.6" height="7.6" fill="var(--surface)" stroke="var(--c2)" stroke-width="2.1"/>',dashed:true},
  neon:{id:'neon',name:'Gemini 4 Neon',short:'Neon',cmp:'Neon 4',provider:2,color:'var(--c3)',shape:'<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>',dashed:false},
- sol:{id:'sol',name:'GPT-6.2 Sol',short:'Sol',cmp:'Sol 6.2',provider:0,color:'var(--c0)',shape:'<path d="M0 -6.2L6.2 4.6H-6.2Z"/>',dashed:false},
+ sol:{id:'sol',name:'GPT-6.2 Sol',short:'GPT-6.2 Sol',cmp:'Sol 6.2',provider:0,color:'var(--c0)',shape:'<path d="M0 -6.2L6.2 4.6H-6.2Z"/>',dashed:false},
  sonnet56:{id:'sonnet56',name:'Claude Sonnet 5.6',short:'Sonnet 5.6',cmp:'Sonnet 5.6',provider:1,color:'var(--c2)',shape:'<rect x="-4.4" y="-4.4" width="8.8" height="8.8"/>',dashed:false},
  helium:{id:'helium',name:'Gemini Helium',short:'Helium',cmp:'Helium',provider:2,color:'var(--c3)',shape:'<path d="M0 -6.4L6.4 0 0 6.4 -6.4 0Z"/>',dashed:false}
 }
@@ -847,7 +919,7 @@ const weekly={}
 
 plans.forEach((list,j)=>{
  const extra=j===0
-  ?'<label class="switch" id="boostWrap"><input type="checkbox" id="boost" checked><span>Astra <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex#:~:text=On%20Plus%20and%20Pro%2C%20you%20get%20about%203%C3%97" target="_blank" rel="noopener">3× included usage</a></span></label>'
+  ?'<label class="switch" id="boostWrap"><input type="checkbox" id="boost" checked><span>GPT-6.3 Astra <a href="https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex#:~:text=On%20Plus%20and%20Pro%2C%20you%20get%20about%203%C3%97" target="_blank" rel="noopener">3× included usage</a></span></label>'
   :j===1
   ?'<label class="switch" id="holidayWrap"><input type="checkbox" id="holiday" checked><span><a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6" target="_blank" rel="noopener">2× holiday usage</a> (Dec 21–Jan 3)</span></label>'
   :''
@@ -972,73 +1044,128 @@ function render(){
   p.r=ratios[p.m.id];p.plan=p.c/p.r;p.floor=p.plan*Number($(split?'#u'+p.m.provider:'#use').value)/100;p.v=api?p.c:p.plan
   return '<tr><td>'+p.name+'</td><td>'+fmt(p.y)+'</td><td>'+money(p.c)+'</td><td>'+money(p.plan)+'</td><td>'+mult(p.r)+'</td></tr>'
  }).join('')
- draw();sync()
-}
-function nearestGroups(k){
- const p=points[k],byModel=new Map(),eps=Math.max(1,p.y*.02)
- points.forEach((q,idx)=>{
-  if(idx===k)return
-  if(!byModel.has(q.m.id))byModel.set(q.m.id,[])
-  byModel.get(q.m.id).push({idx,q,isPrimary:false})
+ points.forEach(p=>{
+  p.pareto=!points.some(q=>q!==p&&q.y>=p.y&&q.v<=p.v&&(q.y>p.y||q.v<p.v))
  })
- const selfList=(byModel.get(p.m.id)||[]).sort((a,b)=>Math.hypot(a.q.x-p.x,a.q.h-p.h)-Math.hypot(b.q.x-p.x,b.q.h-p.h))
- const selfItems=[{idx:k,q:p,isPrimary:true},...selfList.slice(0,1)]
- const others=activeModels().filter(m=>m.id!==p.m.id&&byModel.has(m.id)).map(m=>{
-  const list=byModel.get(m.id)
-  const costPick=[...list].sort((a,b)=>Math.abs(Math.log(a.q.v/p.v))-Math.abs(Math.log(b.q.v/p.v)))[0]
-  const above=list.filter(x=>x.q.y>=p.y-eps).sort((a,b)=>a.q.y-b.q.y||a.q.v-b.q.v)
-  const scorePick=above[0]||[...list].sort((a,b)=>b.q.y-a.q.y)[0]
-  const picks=[{...scorePick,why:'Nearest at ≥ score'}]
-  if(costPick&&costPick.idx!==scorePick.idx) picks.push({...costPick,why:'Nearest by cost'})
-  else if(list.length>1){
-   const alt=list.filter(x=>x.idx!==scorePick.idx).sort((a,b)=>Math.hypot(a.q.x-p.x,a.q.h-p.h)-Math.hypot(b.q.x-p.x,b.q.h-p.h))[0]
-   if(alt) picks.push({...alt,why:'Next nearest'})
-  }
-  picks.sort((a,b)=>b.q.y-a.q.y)
-  return {m,items:picks}
+ buildTable();draw();sync()
+}
+const EFFORT_ORDER=['max','xhigh','high','medium','low']
+const METRIC_LABELS={fc:'Rubric score',cursor:'Score (%)',native:'Tasks passed',tb:'Tasks passed',bug:'Bugs fixed',agent:'Index score',aa:'Index score'}
+let tableCostFmt=v=>'$'+v.toFixed(2)
+let plotBounds={L:34,R:0,T:34,B:0,W:0,H:0},labelBoxes=[]
+function buildTable(){
+ const minCost=Math.min(...points.map(p=>p.v))
+ const dp=minCost<0.001?4:minCost<0.1?3:2
+ tableCostFmt=v=>'$'+v.toFixed(dp)
+ const models=activeModels()
+ const efforts=EFFORT_ORDER.filter(e=>points.some(p=>p.e===e))
+ const lookup=new Map()
+ points.forEach((p,idx)=>lookup.set(p.m.id+':'+p.e,idx))
+ const span=mode==='agent'?3:2
+ const metricLabel=METRIC_LABELS[mode]||'Score'
+ const costLabel=api?'API cost':'Plan cost'
+ const head='<tr><th rowspan="2">Effort</th>'+models.map(m=>'<th colspan="'+span+'" class="grp-end">'+symIcon(m)+m.name+'</th>').join('')+'</tr>'
+  +'<tr class="subhead">'+models.map(()=>'<th>'+metricLabel+'</th><th'+(mode==='agent'?'':' class="grp-end"')+'>'+costLabel+'</th>'+(mode==='agent'?'<th class="grp-end">Time</th>':'')).join('')+'</tr>'
+ const rows=efforts.map(e=>{
+  const cells=models.map(m=>{
+   const idx=lookup.get(m.id+':'+e)
+   if(idx===undefined)return '<td class="is-na grp-end" colspan="'+span+'">N/A</td>'
+   const q=points[idx],par=q.pareto?' is-pareto':''
+   return '<td data-idx="'+idx+'" class="grp-start'+par+'" tabindex="0">'+fmt(q.y)+'</td>'
+    +'<td data-idx="'+idx+'" class="m-cost'+(mode==='agent'?'':' grp-end')+par+'">'+tableCostFmt(q.v)+'</td>'
+    +(mode==='agent'?'<td data-idx="'+idx+'" class="m-time grp-end'+par+'">'+q.minutes+'m</td>':'')
+  }).join('')
+  return '<tr><th scope="row">'+e+'</th>'+cells+'</tr>'
+ }).join('')
+ $('#readout').classList.toggle('has-time',mode==='agent')
+ $('#readout').innerHTML='<table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table><div class="subline" id="readoutSub"></div>'
+ const tbody=$('#readout tbody')
+ const setHover=idx=>{
+  tbody.querySelectorAll('td.is-hover').forEach(el=>el.classList.remove('is-hover'))
+  if(idx!==null) tbody.querySelectorAll('td[data-idx="'+idx+'"]').forEach(el=>el.classList.add('is-hover'))
+ }
+ tbody.querySelectorAll('td[data-idx]').forEach(td=>{
+  const idx=+td.dataset.idx
+  td.onpointerenter=e=>{if(e.pointerType!=='touch'){setHover(idx);hovered=idx;sync()}}
+  td.onfocus=()=>{hovered=idx;sync()}
+  td.onclick=()=>togglePin(idx)
+  td.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();togglePin(idx)}}
  })
- return [{m:p.m,items:selfItems},...others]
+ tbody.onpointerleave=e=>{if(e.pointerType!=='touch'){setHover(null);if(hovered!==null){hovered=null;sync()}}}
+ tbody.onfocusout=e=>{if(!tbody.contains(e.relatedTarget)&&hovered!==null){hovered=null;sync()}}
 }
-function pctDiff(qVal,pVal,higherIsBetter){
- const pct=((qVal-pVal)/pVal)*100
- if(Math.abs(pct)<0.05)return '<span class="delta">0%</span>'
- const good=higherIsBetter?pct>0:pct<0
- const sign=pct>0?'+':'−'
- const mag=Math.abs(pct)>=100?Math.round(Math.abs(pct)):Math.abs(pct).toFixed(1)
- return '<span class="delta '+(good?'good':'bad')+'">'+sign+mag+'%</span>'
-}
-function updateLinks(k,groups){
- const p=points[k],compared=new Set()
- const lines=[]
- groups.forEach((g,gi)=>{
-  g.items.forEach(item=>{
-   if(item.isPrimary)return
-   compared.add(item.idx)
-   if(gi>0){
-    lines.push('<line x1="'+p.x+'" y1="'+p.h+'" x2="'+item.q.x+'" y2="'+item.q.h+'" stroke="var(--ink)" stroke-opacity=".3" stroke-width="1.15" stroke-dasharray="2 3"/>')
+function updatePopover(p){
+ const pop=$('#popover')
+ if(!pop)return
+ if(!p||!plotBounds.W){pop.hidden=true;return}
+ const per=mode==='bug'?'sweep':mode==='native'?'trial':'task'
+ let html='<div class="pop-head">'+symIcon(p.m)+p.m.name+' · '+p.e+'</div>'
+  +'<div class="pop-meta"><span>'+fmt(p.y)+'</span><span>'+tableCostFmt(p.v)+' / '+per+'</span>'+(mode==='agent'?'<span>'+p.minutes+'m</span>':'')+'</div>'
+ if(mode==='agent') html+='<div class="pop-sub">FrontierCode '+p.frontier+'% · SWE-Atlas '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</div>'
+ pop.innerHTML=html
+ pop.hidden=false
+ const pw=pop.offsetWidth,ph=pop.offsetHeight
+ const {L,W,H}=plotBounds
+ const pad=7,dotR=10
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
+ const candidates=[
+  [p.x+pad,p.h-ph-pad],
+  [p.x-pw-pad,p.h-ph-pad],
+  [p.x+pad,p.h+pad],
+  [p.x-pw-pad,p.h+pad],
+  [p.x-pw/2,p.h-ph-pad-3],
+  [p.x-pw/2,p.h+pad+3],
+  [p.x+pad+3,p.h-ph/2],
+  [p.x-pw-pad-3,p.h-ph/2],
+  [p.x+pad,p.h-ph-16],
+  [p.x-pw-pad,p.h-ph-16],
+  [p.x+pad,p.h+16],
+  [p.x-pw-pad,p.h+16]
+ ]
+ let best=null,bestScore=Infinity
+ candidates.forEach(([cx,cy],ci)=>{
+  const x0=clamp(cx,L+4,W-pw-4)
+  const y0=clamp(cy,4,H-ph-4)
+  const x1=x0+pw,y1=y0+ph
+  let score=ci*0.5+Math.hypot(x0-cx,y0-cy)*0.3
+  for(const q of points){
+   const inside=q.x+dotR>x0&&q.x-dotR<x1&&q.h+dotR>y0&&q.h-dotR<y1
+   if(inside){
+    score+=q===p?2000:1000
+   }else{
+    const dx=Math.max(x0-q.x,0,q.x-x1)
+    const dy=Math.max(y0-q.h,0,q.h-y1)
+    const dist=Math.hypot(dx,dy)
+    if(dist<24) score+=(24-dist)*2
    }
-  })
+  }
+  for(const [l,t,r,d] of labelBoxes){
+   if(r>x0&&l<x1&&d>y0&&t<y1) score+=200
+  }
+  if(score<bestScore){bestScore=score;best=[x0,y0]}
  })
- $('#plot').querySelectorAll('g[role]').forEach((el,idx)=>{
-  el.classList.toggle('is-selected',idx===k)
-  el.classList.toggle('is-compared',compared.has(idx))
- })
- const layer=$('#links')
- if(layer) layer.innerHTML=lines.join('')
+ pop.style.left=Math.round(best[0])+'px'
+ pop.style.top=Math.round(best[1])+'px'
 }
 function sync(){
  const k=active()
- if(k!==null&&points[k]) show(k)
- else clear()
-}
-function clear(){
- $('#plot').querySelectorAll('g[role]').forEach(el=>{
-  el.classList.remove('is-selected','is-compared')
-  el.setAttribute('aria-pressed','false')
+ const p=k!==null&&points[k]?points[k]:null
+ $('#plot').querySelectorAll('g[role]').forEach((el,idx)=>{
+  el.classList.toggle('is-selected',idx===k)
+  el.setAttribute('aria-pressed',idx===pinned)
  })
- const layer=$('#links')
- if(layer) layer.innerHTML=''
- $('#readout').innerHTML='<div class="empty">Hover or select a point to compare</div>'
+ $('#readout').querySelectorAll('td[data-idx]').forEach(td=>{
+  const idx=+td.dataset.idx,isCur=idx===k
+  td.classList.toggle('is-primary',isCur)
+  td.setAttribute('aria-selected',idx===pinned)
+ })
+ const sub=$('#readoutSub')
+ if(sub){
+  let html='<span><span class="pareto-swatch"></span>Pareto optimal (best score for cost)</span>'
+  if(mode==='agent'&&p) html+='<span>Selected · FrontierCode '+p.frontier+'% · SWE-Atlas '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</span>'
+  sub.innerHTML=html
+ }
+ updatePopover(p)
 }
 function dismiss(){
  if(pinned===null&&hovered===null)return
@@ -1050,31 +1177,10 @@ function togglePin(k){
  else{pinned=k;hovered=null}
  sync()
 }
-function show(k){
- const p=points[k],groups=nearestGroups(k)
- updateLinks(k,groups)
- $('#plot').querySelectorAll('g[role]').forEach((el,idx)=>el.setAttribute('aria-pressed',idx===pinned))
- const allVals=groups.flatMap(g=>g.items.map(it=>it.q.v))
- const minCost=Math.min(...allVals)
- const dp=minCost<0.001?4:minCost<0.1?3:2
- const fmtCost=v=>'$'+v.toFixed(dp)
- const cards=groups.map(g=>{
-  const head='<tr><th>'+symIcon(g.m)+g.m.name+'</th><th>Int Score</th><th>Cost</th>'+(mode==='agent'?'<th>Time</th>':'')+'</tr>'
-  const rows=g.items.map(({q,isPrimary,why})=>{
-   const sDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.y,p.y,true)
-   const cDelta=isPrimary?'<span class="delta"></span>':pctDiff(q.v,p.v,false)
-   const tDelta=mode==='agent'?(isPrimary?'<span class="delta"></span>':pctDiff(q.minutes,p.minutes,false)):''
-   return '<tr'+(isPrimary?' class="is-primary"':'')+(why?' title="'+why+'"':'')+'><td>'+q.e+'</td><td>'+fmt(q.y)+sDelta+'</td><td>'+fmtCost(q.v)+cDelta+'</td>'+(mode==='agent'?'<td>'+q.minutes+'m'+tDelta+'</td>':'')+'</tr>'
-  }).join('')
-  return '<div class="cmp-card'+(mode==='agent'?' has-time':'')+'"><table><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
- }).join('')
- let html='<div class="cmp-grid'+(groups.length%2===1?' is-odd':'')+'">'+cards+'</div>'
- if(mode==='agent') html+='<div class="subline">Selected breakdown · FrontierCode '+p.frontier+'% · SWE-Atlas Q&amp;A '+p.atlas+'% · Terminal-Bench '+p.terminal+'%</div>'
- $('#readout').innerHTML=html
-}
 function draw(){
  let el=$('#plot'),W=el.clientWidth,H=el.clientHeight,L=34,R=W-18,T=34,B=H-52
  if(!W||!H)return
+ plotBounds={L,R,T,B,W,H}
  const axis=config[mode].axis,[minY,maxY,step]=config[mode].y[modelClass]
  const vals=points.map(p=>p.v),lo=Math.log10(Math.min(...vals, ...points.map(p=>api?p.c:p.floor)))-.11,hi=Math.log10(Math.max(...vals))+.12
  const X=v=>L+(R-L)*(Math.log10(v)-lo)/(hi-lo),Y=v=>T+(B-T)*(maxY-v)/(maxY-minY)
@@ -1094,7 +1200,6 @@ function draw(){
  s+='</g><path d="M'+L+' '+T+'V'+B+'H'+R+'" fill="none" stroke="var(--border-dark)" stroke-width="1"/>'+labels+'<text class="axis-title" text-anchor="middle" x="'+W/2+'" y="'+(H-6)+'">'+(api?'API':'Effective')+' cost per '+(mode==='bug'?'sweep':'task')+' · USD, log scale</text>'
  points.forEach(p=>{p.x=X(p.v);p.h=Y(p.y)})
  activeModels().forEach(m=>s+='<polyline fill="none" stroke="'+m.color+'" stroke-opacity="'+(m.dashed?'.6':'.75')+'" stroke-width="1.75"'+(m.dashed?' stroke-dasharray="4 3"':'')+' points="'+points.filter(p=>p.m.id===m.id).map(p=>p.x+','+p.h).join(' ')+'"/>')
- s+='<g id="links" pointer-events="none"></g>'
  let boxes=points.map(({x,h})=>[x-8,h-8,x+8,h+8])
  points.forEach(({x,h,e,m})=>{
   let c=m.color,w=e.length*6.6+4
@@ -1104,18 +1209,19 @@ function draw(){
    boxes.push([a,b-8,a+w,b+8]);s+='<text class="tag" style="fill:'+c+'" x="'+a+'" y="'+(b+4)+'">'+e+'</text>';break
   }
  })
+ labelBoxes=boxes.slice(points.length)
  const cur=active()
  points.forEach(({x,h,m,name,v,y},k)=>{
   s+='<g transform="translate('+x+' '+h+')" class="'+(k===cur?'is-selected':'')+'" tabindex="0" role="button" aria-pressed="'+(k===pinned)+'" aria-label="'+name+' '+money(v)+' score '+fmt(y)+'" fill="'+m.color+'" stroke="var(--surface)" stroke-width="1.3"><circle r="11" fill="transparent" stroke="none"/><circle class="ring" r="9" fill="none" stroke="var(--ink)" stroke-width="1.25"/>'+m.shape+'</g>'
  })
- el.innerHTML=s+'</svg>'
+ el.innerHTML=s+'</svg><div id="popover" class="popover" hidden></div>'
  el.querySelectorAll('g[role]').forEach((g,k)=>{
   g.onpointerenter=e=>{if(e.pointerType!=='touch'){hovered=k;sync()}}
   g.onfocus=()=>{hovered=k;sync()}
   g.onclick=()=>togglePin(k)
   g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();togglePin(k)}}
  })
- if(cur!==null&&points[cur]) updateLinks(cur,nearestGroups(cur))
+ updatePopover(cur!==null&&points[cur]?points[cur]:null)
 }
 $('#plot').onpointerleave=e=>{if(e.pointerType!=='touch'&&hovered!==null){hovered=null;sync()}}
 $('#plot').onfocusout=e=>{if(!$('#plot').contains(e.relatedTarget)&&hovered!==null){hovered=null;sync()}}
